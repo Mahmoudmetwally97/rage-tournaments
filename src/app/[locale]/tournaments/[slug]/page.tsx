@@ -6,6 +6,7 @@ import { buildMeta } from '@/lib/seo';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { loadBracket } from '@/lib/bracket';
 import { TeamBracket } from '@/components/tournaments/TeamBracket';
+import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { TournamentDetailClient } from '@/components/tournaments/TournamentDetailClient';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -41,6 +42,7 @@ export default async function TournamentDetailPage({
   return (
     <>
       <TournamentDetailClient tournament={tournament} locale={locale} dict={dictionaries[locale]} />
+      {trow?.competition_type !== 'team' && <LiveBracket slug={slug} ar={locale === 'ar'} />}
       {bracket && bracket.rounds.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
           <h2 className="mb-3 text-lg font-extrabold text-[#f4f4ed]">{locale === 'ar' ? 'البراكت' : 'Bracket'}</h2>

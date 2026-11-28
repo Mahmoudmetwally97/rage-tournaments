@@ -1,7 +1,8 @@
 import { label } from '@/lib/labels';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill, inputCls } from '@/components/admin/ui';
-import { saveMatch, seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, reopenMatch, updateStage, deleteStage } from '../../actions';
+import { saveMatch, seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, reopenMatch, updateStage, deleteStage, setBracketPublished } from '../../actions';
+import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { DeleteStageForm } from '@/components/admin/DeleteStageForm';
 import { loadBracket } from '@/lib/bracket';
 import { TeamBracket } from '@/components/tournaments/TeamBracket';
@@ -169,6 +170,20 @@ export default async function MatchesPage({
         </Card>
       )}
 
+      {stages.some((x) => x.stage_order === 1) && (
+        <Card title={tr(locale, 'البراكت (مسودة حتى تعتمده)', 'Bracket (draft until you publish)')}>
+          <div className="flex flex-wrap items-center gap-3">
+            <Pill on={Boolean(t!.bracket_published)}>{t!.bracket_published ? tr(locale, 'منشور للكل', 'Published') : tr(locale, 'مسودة', 'Draft')}</Pill>
+            <form action={setBracketPublished}>
+              <Hidden values={{ locale, slug, tid, order: String(selOrder), publish: t!.bracket_published ? '0' : '1' }} />
+              <Btn tone="primary">{t!.bracket_published ? tr(locale, 'إخفاء البراكت (رجوع لمسودة)', 'Unpublish (back to draft)') : tr(locale, 'اعتماد ونشر البراكت', 'Approve and publish bracket')}</Btn>
+            </form>
+            <p className="text-[11px] text-[#a4a6aa]">{tr(locale, 'بعد النشر اللاعيبة والزوار يشوفوه ويتحدث لايف مع النتايج. تقدر تنقل لاعيبة بين المجموعات قبل ما تبدأ نتايجها.', 'After publishing, players and visitors see it and it updates live with results. You can move players between groups until their room has results.')}</p>
+          </div>
+          <div className="mt-3 -mx-4"><LiveBracket slug={slug} ar={locale === 'ar'} /></div>
+        </Card>
+      )}
+
       {boardRooms.length > 0 && (
         <Card title={tr(locale, 'توزيع اللاعبين على الغرف', 'Player rooms')}>
           <RoomBoard rooms={boardRooms} roomSize={t!.room_size as number} slug={slug} locale={locale} />
@@ -186,6 +201,7 @@ export default async function MatchesPage({
               <option value="random">{tr(locale, 'عشوائي', 'Random')}</option>
             </select>
             <Btn tone="primary">{tr(locale, 'توليد الغرف من اللاعبين اللي عملوا تشيك إن', 'Seed rooms from checked-in players')}</Btn>
+            <button type="submit" name="auto" value="1" formNoValidate className="clip-btn border border-[#e5ed43]/60 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.1em] text-[#e5ed43] hover:bg-[#e5ed43]/10">{tr(locale, 'توزيع تلقائي على مجموعات', 'Auto-distribute into groups')}</button>
           </form>
         }
       >

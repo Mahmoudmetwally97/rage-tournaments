@@ -176,7 +176,7 @@ export async function setTournamentStatus(f: FormData) {
 
 export async function seedStage(f: FormData) {
   const { sb } = await client();
-  const { error } = await sb.rpc('admin_seed_stage', { p_tournament_id: s(f, 'tid'), p_stage_order: Number(s(f, 'order') || 1), p_groups: Number(s(f, 'groups')) > 0 ? Number(s(f, 'groups')) : null, p_mode: s(f, 'mode') === 'random' ? 'random' : 'balanced' });
+  const { error } = await sb.rpc('admin_seed_stage', { p_tournament_id: s(f, 'tid'), p_stage_order: Number(s(f, 'order') || 1), p_groups: s(f, 'auto') !== '1' && Number(s(f, 'groups')) > 0 ? Number(s(f, 'groups')) : null, p_mode: s(f, 'auto') !== '1' && s(f, 'mode') === 'random' ? 'random' : 'balanced' });
   await done(back(f, `/matches?stage=${s(f, 'order') || 1}`), error?.message ?? null);
 }
 
@@ -718,4 +718,11 @@ export async function deleteStage(f: FormData) {
   const order = Number(s(f, 'order') || 1);
   const { error } = await sb.rpc('admin_delete_stage', { p_stage_id: s(f, 'stage_id'), p_confirm_results: s(f, 'confirm_results') === '1' });
   await done(back(f, `/matches?stage=${error ? order : Math.max(1, order - 1)}`), error?.message ?? null);
+}
+
+export async function setBracketPublished(f: FormData) {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_set_bracket_published', { p_tournament_id: s(f, 'tid'), p_published: s(f, 'publish') === '1' });
+  if (!error) { revalidatePath(`/ar/tournaments/${s(f, 'slug')}`); revalidatePath(`/en/tournaments/${s(f, 'slug')}`); }
+  await done(back(f, `/matches?stage=${s(f, 'order') || 1}`), error?.message ?? null);
 }
