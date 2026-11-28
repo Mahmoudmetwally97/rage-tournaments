@@ -418,6 +418,15 @@ export async function movePlayer(registrationId: string, toGroupId: string, slug
   return null;
 }
 
+export async function removeFromRoom(registrationId: string, groupId: string, slug: string): Promise<string | null> {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_remove_from_room', { p_registration_id: registrationId, p_group_id: groupId });
+  if (error) return pretty(error.message);
+  revalidatePath(`/ar/admin/${slug}/matches`);
+  revalidatePath(`/en/admin/${slug}/matches`);
+  return null;
+}
+
 export async function createTournament(f: FormData) {
   const { sb, user } = await client();
   const locale = s(f, 'locale') || 'ar';
