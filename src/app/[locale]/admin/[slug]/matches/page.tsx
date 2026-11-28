@@ -130,6 +130,14 @@ export default async function MatchesPage({
                 <option value="top_n_total">{tr(locale, 'إجمالي N متأهل موزعين على المجموعات (والباقي أحسن النتائج)', 'Total N across groups (rest filled by best overall)')}</option>
               </select>
               <Btn tone="primary">{tr(locale, 'ترقية وتوليد الغرف', 'Advance and seed rooms')}</Btn>
+              {(() => {
+                const withRes = new Set((results ?? []).map((r) => r.registration_id)).size;
+                const rule = sel?.advance_rule ?? 'top_n_overall';
+                const n = sel?.qualify_count ?? 1;
+                if (!allDone || withRes === 0) return null;
+                if (rule !== 'top_n_per_group' && withRes < n) return <p className="text-[11px] font-bold text-[#f59e0b]">{tr(locale, `تنبيه: ${withRes} لاعب بس عندهم نتائج، فهيتأهل ${withRes} من ${n}.`, `Heads up: only ${withRes} players have results, so ${withRes} of ${n} will qualify.`)}</p>;
+                return <p className="text-[11px] text-[#6f7276]">{tr(locale, `${withRes} لاعب عندهم نتائج.`, `${withRes} players have results.`)}</p>;
+              })()}
               {!allDone && <p className="text-[11px] text-[#6f7276]">{tr(locale, 'لازم كل ماتشات المرحلة تكون مكتملة.', 'All matches of the stage must be scored first.')}</p>}
             </form>
           )}

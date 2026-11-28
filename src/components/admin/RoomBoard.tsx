@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { movePlayer } from '@/app/[locale]/admin/actions';
+import { movePlayer, removeFromRoom } from '@/app/[locale]/admin/actions';
 
 export type BoardRoom = { id: string; name: string; locked: boolean; players: { id: string; ign: string }[] };
 
@@ -19,6 +19,16 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
     setMsg(null);
     start(async () => {
       const err = await movePlayer(regId, toId, slug);
+      if (err) setMsg(err);
+      else router.refresh();
+    });
+  }
+
+  function remove(regId: string, groupId: string, ign: string) {
+    if (!window.confirm(ar ? `شيل "${ign}" من الغرفة وإلغاء التشيك إن؟ (غايب)` : `Remove "${ign}" from this room and undo check-in? (absent)`)) return;
+    setMsg(null);
+    start(async () => {
+      const err = await removeFromRoom(regId, groupId, slug);
       if (err) setMsg(err);
       else router.refresh();
     });
@@ -90,6 +100,9 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
                         <option key={x.id} value={x.id}>{x.name}</option>
                       ))}
                     </select>
+                  )}
+                  {!r.locked && (
+                    <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => remove(p.id, r.id, p.ign)} aria-label={ar ? 'شيل (غايب)' : 'Remove (absent)'} title={ar ? 'شيل (غايب)' : 'Remove (absent)'} className="px-1 text-sm font-extrabold text-[#f87171] hover:text-[#fca5a5]">✕</button>
                   )}
                 </div>
               ))}
