@@ -43,7 +43,7 @@ export default async function TournamentDetailPage({
     <>
       <TournamentDetailClient tournament={tournament} locale={locale} dict={dictionaries[locale]} />
       {trow?.competition_type !== 'team' && <LiveBracket slug={slug} ar={locale === 'ar'} />}
-      {bracket && bracket.rounds.length > 0 && (
+      {bracket && (bracket.rounds.length > 0 || bracket.sides.final.length > 0 || bracket.sides.winners.length > 0) && (
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
           <h2 className="mb-3 text-lg font-extrabold text-[#f4f4ed]">{locale === 'ar' ? 'البراكت' : 'Bracket'}</h2>
           <TeamBracket rounds={bracket.rounds} ar={locale === 'ar'} />

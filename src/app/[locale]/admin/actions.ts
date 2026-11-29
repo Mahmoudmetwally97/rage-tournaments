@@ -63,7 +63,9 @@ const ERR: Record<string, string> = {
   OWNER_ONLY: 'المالك بس يقدر يدّي أو يشيل صلاحية أدمن / Only the owner can grant or remove admin',
   OWNER_PROTECTED: 'المالك محمي، مينفعش يتغير / The owner is protected',
   BAD_ROLE: 'صلاحية غير صالحة / Invalid role',
-  MATCH_NOT_FOUND: 'الماتش مش موجود / Match not found'
+  MATCH_NOT_FOUND: 'الماتش مش موجود / Match not found',
+  NEED_AT_LEAST_4_TEAMS_FOR_DOUBLE: 'الإقصاء المزدوج محتاج 4 تيمات على الأقل / Double elimination needs at least 4 teams',
+  BAD_FORMAT: 'نظام غير معروف / Unknown format'
 };
 
 function pretty(m: string): string {
@@ -607,7 +609,25 @@ export async function playerRegisterTeam(f: FormData) {
 
 export async function seedBracket(f: FormData) {
   const { sb } = await client();
-  const { error } = await sb.rpc('admin_seed_bracket', { p_tournament_id: s(f, 'tid'), p_stage_order: 1 });
+  const tid = s(f, 'tid');
+  const { data: st } = await sb.from('stages').select('id,format').eq('tournament_id', tid).eq('participant_mode', 'team').order('stage_order').limit(1).maybeSingle();
+  const isDouble = (st?.format as string | undefined) === 'double_elim';
+  const { error } = isDouble
+    ? await sb.rpc('admin_seed_double_elim', { p_tournament_id: tid, p_stage_order: 1 })
+    : await sb.rpc('admin_seed_bracket', { p_tournament_id: tid, p_stage_order: 1 });
+  await done(back(f, '/matches'), error?.message ?? null);
+}
+
+/** Save a team match in a double-elimination stage: winner moves up, loser drops across. */
+export async function saveTeamMatchDe(f: FormData) {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_save_team_match_de', { p_match_id: s(f, 'match_id'), p_score_a: Number(s(f, 'score_a')), p_score_b: Number(s(f, 'score_b')) });
+  await done(back(f, '/matches'), error?.message ?? null);
+}
+
+export async function setStageFormat(f: FormData) {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_set_stage_format', { p_stage_id: s(f, 'stage_id'), p_format: s(f, 'format') });
   await done(back(f, '/matches'), error?.message ?? null);
 }
 

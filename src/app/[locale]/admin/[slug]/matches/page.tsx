@@ -1,7 +1,7 @@
 import { label } from '@/lib/labels';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill, inputCls } from '@/components/admin/ui';
-import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, updateStage, deleteStage, setBracketPublished } from '../../actions';
+import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, saveTeamMatchDe, setStageFormat, updateStage, deleteStage, setBracketPublished } from '../../actions';
 import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { DeleteStageForm } from '@/components/admin/DeleteStageForm';
 import { loadBracket } from '@/lib/bracket';
@@ -23,31 +23,56 @@ export default async function MatchesPage({
   const tid = t!.id as string;
 
   if (t!.competition_type === 'team') {
-    const { rounds } = await loadBracket(supabase, tid);
+    const { rounds, sides, stageId, format } = await loadBracket(supabase, tid);
     const ar = locale === 'ar';
+    const isDouble = format === 'double_elim';
     return (
       <div className="space-y-4">
         <Flash ok={sp.ok} err={sp.err} />
+        <Card title={tr(locale, 'نظام المرحلة', 'Stage format')}>
+          <form action={setStageFormat} className="flex flex-wrap items-end gap-2">
+            <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
+            <label className="text-xs text-[#a4a6aa]">
+              {tr(locale, 'نظام المنافسة', 'Competition format')}
+              <select name="format" defaultValue={isDouble ? 'double_elim' : 'single_elim'} className={inputCls} data-testid="stage-format">
+                <option value="single_elim">{tr(locale, 'إقصاء مباشر (Single elimination)', 'Single elimination')}</option>
+                <option value="double_elim">{tr(locale, 'إقصاء مزدوج (Double elimination)', 'Double elimination')}</option>
+              </select>
+            </label>
+            <Btn>{tr(locale, 'حفظ النظام', 'Save format')}</Btn>
+          </form>
+          <p className="mt-2 text-xs text-[#6f7276]">
+            {tr(locale, 'تغيير النظام بيمسح ماتشات المرحلة عشان تولّدها من جديد، وممنوع بعد وجود نتائج.', "Changing the format clears this stage's matches so you can seed again; blocked once results exist.")}
+          </p>
+        </Card>
+
         <Card
-          title={tr(locale, 'براكت الخروج المباشر', 'Single-elimination bracket')}
+          title={isDouble ? tr(locale, 'إقصاء مزدوج', 'Double elimination') : tr(locale, 'إقصاء مباشر', 'Single elimination')}
           right={
             <form action={seedBracket}>
               <Hidden values={{ locale, slug, tid }} />
-              <Btn tone="primary">{tr(locale, 'توليد البراكت من التيمات اللي عملت تشيك إن', 'Generate bracket from checked-in teams')}</Btn>
+              <Btn tone="primary">
+                {isDouble
+                  ? tr(locale, 'توليد مسار الفائزين والخاسرين', 'Generate winners and losers brackets')
+                  : tr(locale, 'توليد البراكت من التيمات اللي عملت تشيك إن', 'Generate bracket from checked-in teams')}
+              </Btn>
             </form>
           }
         >
           <p className="mb-3 text-xs text-[#a4a6aa]">
-            {tr(locale, 'التيم الأعلى ترتيباً بيعدي لو العدد فردي (bye). إعادة التوليد مسموحة طالما مفيش نتايج.', 'Top seeds get a bye when the count is not a power of 2. Regenerating is allowed until results exist.')}
+            {isDouble
+              ? tr(locale, 'كل تيم بياخد فرصة تانية: الخسارة الأولى بتنزّله مسار الخاسرين، والخسارة التانية بتخرجه. النهائي بين بطل المسارين، ولو كسب بتاع الخاسرين بيتعمل ماتش فاصل.', 'Every team gets a second chance: a first loss drops it to the losers bracket, a second loss ends it. The final is winners champion against losers champion, and a deciding game is added if the losers-bracket team wins.')
+              : tr(locale, 'التيم الأعلى ترتيباً بيعدي لو العدد فردي (bye). إعادة التوليد مسموحة طالما مفيش نتايج.', 'Top seeds get a bye when the count is not a power of 2. Regenerating is allowed until results exist.')}
           </p>
           <TeamBracket
             rounds={rounds}
+            sides={sides}
             ar={ar}
             base={`/${locale}/admin/${slug}/matches`}
             selectedRound={Number(sp.round) || undefined}
             renderAction={(m) =>
               m.a && m.b ? (
-                <form action={saveTeamMatch} className="flex items-center gap-1 border-t border-[#2b2d30] p-2">
+                <form action={isDouble ? saveTeamMatchDe : saveTeamMatch} className="flex items-center gap-1 border-t border-[#2b2d30] p-2">
                   <Hidden values={{ locale, slug, tid, match_id: m.id }} />
                   <input name="score_a" type="number" min={0} required defaultValue={m.scoreA ?? ''} dir="ltr" className={`${inputCls} w-12 !py-1 text-center`} aria-label="A" />
                   <span className="text-[#6f7276]">-</span>
