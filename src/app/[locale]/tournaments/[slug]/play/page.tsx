@@ -205,7 +205,7 @@ export default async function PlayPage({
 
       {isTeam && bracket && (
         <Card title={tr(locale, 'البراكت', 'Bracket')}>
-          <TeamBracket rounds={bracket.rounds} ar={locale === 'ar'} />
+          <TeamBracket rounds={bracket.rounds} sides={bracket.sides} ar={locale === 'ar'} />
         </Card>
       )}
 

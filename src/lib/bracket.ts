@@ -4,13 +4,18 @@ export interface BMatch {
   id: string; round: number; number: number; status: string;
   a: { id: string; name: string; logo?: string | null; tag?: string } | null; b: { id: string; name: string; logo?: string | null; tag?: string } | null;
   scoreA: number | null; scoreB: number | null; winnerId: string | null; next: string | null;
+  bracket: string | null; isReset: boolean;
 }
 
-export async function loadBracket(sb: SupabaseClient, tournamentId: string): Promise<{ rounds: BMatch[][]; stageId: string | null }> {
-  const { data: st } = await sb.from('stages').select('id').eq('tournament_id', tournamentId).eq('participant_mode', 'team').order('stage_order').limit(1);
+export type BSides = { winners: BMatch[][]; losers: BMatch[][]; final: BMatch[] };
+
+export async function loadBracket(sb: SupabaseClient, tournamentId: string): Promise<{ rounds: BMatch[][]; sides: BSides; stageId: string | null; format: string | null }> {
+  const empty: BSides = { winners: [], losers: [], final: [] };
+  const { data: st } = await sb.from('stages').select('id,format').eq('tournament_id', tournamentId).eq('participant_mode', 'team').order('stage_order').limit(1);
   const stageId = st?.[0]?.id as string | undefined;
-  if (!stageId) return { rounds: [], stageId: null };
-  const { data: ms } = await sb.from('matches').select('id,round_number,match_number,status,score_a,score_b,winner_registration_id,next_match_id').eq('stage_id', stageId).order('round_number').order('match_number');
+  const format = (st?.[0]?.format as string | undefined) ?? null;
+  if (!stageId) return { rounds: [], sides: empty, stageId: null, format };
+  const { data: ms } = await sb.from('matches').select('id,round_number,match_number,status,score_a,score_b,winner_registration_id,next_match_id,bracket,is_reset').eq('stage_id', stageId).order('round_number').order('match_number');
   const ids = (ms ?? []).map((m) => m.id);
   const { data: ps } = ids.length
     ? await sb.from('match_participants').select('match_id,slot_number,registration_id,registrations(ign_snapshot,team_id,display_override,hidden_public)').in('match_id', ids)
@@ -31,13 +36,18 @@ export async function loadBracket(sb: SupabaseClient, tournamentId: string): Pro
     return (y?.display_override?.trim() || y?.ign_snapshot) ?? '';
   };
   const rounds: BMatch[][] = [];
+  const sides: BSides = { winners: [], losers: [], final: [] };
   for (const m of ms ?? []) {
     const slot = (n: number) => {
       const p = (ps ?? []).find((q) => q.match_id === m.id && q.slot_number === n);
       return p ? { id: p.registration_id as string, name: name(p.registrations), ...tinfo(p.registrations) } : null;
     };
-    const bm: BMatch = { id: m.id, round: m.round_number, number: m.match_number, status: m.status, a: slot(1), b: slot(2), scoreA: m.score_a, scoreB: m.score_b, winnerId: m.winner_registration_id, next: m.next_match_id };
-    (rounds[m.round_number - 1] ??= []).push(bm);
+    const bm: BMatch = { id: m.id, round: m.round_number, number: m.match_number, status: m.status, a: slot(1), b: slot(2), scoreA: m.score_a, scoreB: m.score_b, winnerId: m.winner_registration_id, next: m.next_match_id, bracket: (m.bracket as string | null) ?? null, isReset: Boolean(m.is_reset) };
+    if (bm.bracket === 'winners') (sides.winners[m.round_number - 1] ??= []).push(bm);
+    else if (bm.bracket === 'losers') (sides.losers[m.round_number - 1] ??= []).push(bm);
+    else if (bm.bracket === 'final') sides.final.push(bm);
+    else (rounds[m.round_number - 1] ??= []).push(bm);
   }
-  return { rounds, stageId };
+  const compact = (g: BMatch[][]) => g.filter(Boolean);
+  return { rounds, sides: { winners: compact(sides.winners), losers: compact(sides.losers), final: sides.final }, stageId, format };
 }
