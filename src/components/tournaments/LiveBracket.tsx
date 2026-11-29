@@ -34,7 +34,7 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
   if (!data?.available || !data.stages || data.stages.every((s) => s.groups.length === 0)) return null;
   const stages = data.stages.filter((s) => s.groups.length > 0);
   const live = data.tournament_status === 'live' || data.tournament_status === 'check_in';
-  const ruleLabel = (s: S) => s.rule === 'top_n_per_group' ? `${ar ? 'أفضل' : 'TOP'} ${s.qualify} ${ar ? 'من كل روم' : 'PER ROOM'}` : s.rule === 'top_n_total' ? `${s.qualify} ${ar ? 'إجمالي' : 'TOTAL'}` : `${ar ? 'أفضل' : 'TOP'} ${s.qualify}`;
+  const ruleLabel = (s: S) => s.rule === 'top_n_per_group' ? `${ar ? 'أفضل' : 'TOP'} ${s.qualify} ${ar ? 'من كل مجموعة' : 'PER GROUP'}` : s.rule === 'top_n_total' ? `${s.qualify} ${ar ? 'إجمالي' : 'TOTAL'}` : `${ar ? 'أفضل' : 'TOP'} ${s.qualify}`;
 
   return (
     <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" data-testid="live-bracket">
