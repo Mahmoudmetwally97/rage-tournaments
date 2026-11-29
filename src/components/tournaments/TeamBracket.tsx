@@ -65,7 +65,9 @@ export function TeamBracket({
   const double = !!sides && (sides.winners.length > 0 || sides.losers.length > 0 || sides.final.length > 0);
 
   if (double) {
-    const champMatch = [...(sides!.final)].reverse().find((m) => m.winnerId);
+    // the deciding game, when one was played, decides the champion
+    const decided = [...(sides!.final)].filter((m) => m.winnerId).sort((x, y) => x.number - y.number);
+    const champMatch = decided.find((m) => m.isReset) ?? decided[decided.length - 1];
     const champ = champMatch ? (champMatch.winnerId === champMatch.a?.id ? champMatch.a?.name : champMatch.b?.name) : null;
     return (
       <div className="space-y-6" data-testid="double-bracket">
