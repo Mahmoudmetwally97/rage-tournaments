@@ -469,7 +469,11 @@ export async function createTournament(f: FormData) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || ['new', 'create'].includes(slug)) {
     return fail('الرابط لازم يكون حروف إنجليزي صغيرة وأرقام وشرطات / Slug must be lowercase letters, numbers and dashes');
   }
-  const isTeam = s(f, 'format') === 'sd_single';
+  const fmt = s(f, 'format') || 'ffa';
+  const isTeam = fmt === 'sd_single';
+  const isDuel = fmt.startsWith('duel_') || fmt.startsWith('sniper_');
+  const duelFormat = fmt.endsWith('_double') ? 'double_elim' : 'single_elim';
+  const duelVariant = fmt.startsWith('sniper_') ? 'sniper' : 'standard';
   const gameId = s(f, 'game_id');
   if (!gameId) return fail('اختار اللعبة / Choose a game');
   const roomSize = Math.max(2, Number(s(f, 'room_size') || 25));
@@ -558,6 +562,16 @@ export async function createTournament(f: FormData) {
   } else if (isTeam) {
     const { error: e1 } = await sb.rpc('admin_make_team_stage', { p_tournament_id: tid });
     if (e1) return rollback(e1.message);
+  } else if (isDuel) {
+    // a 1v1 tournament starts as a ready bracket stage, single or double elimination, standard or sniper
+    const duelName = duelVariant === 'sniper' ? 'Sniper 1v1' : '1v1';
+    const { error: e1 } = await sb.rpc('admin_create_stage', {
+      p_tournament_id: tid, p_name_ar: duelName, p_name_en: duelName, p_qualify_count: 1,
+      p_format: duelFormat, p_variant: duelVariant
+    });
+    if (e1) return rollback(e1.message);
+    const { error: e2 } = await sb.rpc('admin_set_scoring', { p_tournament_id: tid, p_placement: { '1': 3, '2': 1 }, p_kill: 1, p_rounds: 1 });
+    if (e2) return rollback(e2.message);
   } else {
     const { error: e1 } = await sb.rpc('admin_create_stage', { p_tournament_id: tid, p_name_ar: 'المرحلة الأولى', p_name_en: 'Stage 1', p_qualify_count: 1 });
     if (e1) return rollback(e1.message);

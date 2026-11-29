@@ -49,6 +49,10 @@ export default async function NewTournamentPage({
               <select name="format" className={inputCls} defaultValue="ffa">
                 <option value="ffa">{tr(locale, 'FFA فردي بالغرف (نقاط المركز + الكيلز)', 'Solo FFA in rooms (placement + kills)')}</option>
                 <option value="sd_single">{tr(locale, 'تيمات SD: خروج مباشر (5 أساسي + 2 بدلاء)', 'Teams SD: single elimination (5 players + 2 subs)')}</option>
+                <option value="duel_single">{tr(locale, '1v1: خروج مباشر (لاعب ضد لاعب)', '1v1: single elimination (player vs player)')}</option>
+                <option value="duel_double">{tr(locale, '1v1: خروج مزدوج (فرصة تانية)', '1v1: double elimination (second chance)')}</option>
+                <option value="sniper_single">{tr(locale, 'Sniper 1v1: خروج مباشر', 'Sniper 1v1: single elimination')}</option>
+                <option value="sniper_double">{tr(locale, 'Sniper 1v1: خروج مزدوج', 'Sniper 1v1: double elimination')}</option>
               </select>
             </label>
             <label className="text-xs text-[#a4a6aa]">{tr(locale, 'أقصى عدد لاعبين (0 = مفتوح)', 'Capacity (0 = open)')}<input name="max_participants" type="number" min={0} defaultValue={64} className={inputCls} dir="ltr" /></label>
