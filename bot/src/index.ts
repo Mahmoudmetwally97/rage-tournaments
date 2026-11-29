@@ -188,6 +188,13 @@ client.on(Events.InteractionCreate, async (i) => {
         await i.editReply(dmOk ? 'Sent you 4 sample DMs and a sample channel list. Samples only, nobody else got anything.' : 'Could not DM you. Check that DMs from server members are allowed, then retry.');
         return;
       }
+      if (sub === 'announce' || sub === 'announce-off') {
+        const r = sub === 'announce'
+          ? await api('announce', { set: { discordUserId: i.user.id, guildId: i.guildId, channelId: i.channelId } })
+          : await api('announce', { off: { discordUserId: i.user.id } });
+        await i.reply({ content: !r.ok ? (r.error === 'NOT_APPROVER' ? 'Owner only.' : `Failed: ${r.error}`) : sub === 'announce' ? `New tournaments will be announced in this channel when registration opens. ${r.baselined ?? 0} tournament(s) already open are not announced.` : 'Announcements are off.', ephemeral: true });
+        return;
+      }
       if (sub === 'link') {
         const r = await api('link', {
           discordUserId: i.user.id, guildId: i.guildId, channelId: i.channelId,
@@ -226,6 +233,8 @@ client.once(Events.ClientReady, async (c) => {
     .addSubcommand((s) => s.setName('link').setDescription('Link this channel to a tournament')
       .addStringOption((o) => o.setName('tournament').setDescription('Tournament name or slug (pick from the list)').setRequired(true).setAutocomplete(true))
       .addStringOption((o) => o.setName('room').setDescription('Optional fixed room, e.g. Room 2')))
+    .addSubcommand((s) => s.setName('announce').setDescription('Announce new tournaments in this channel when registration opens (owner only)'))
+    .addSubcommand((s) => s.setName('announce-off').setDescription('Stop tournament announcements (owner only)'))
     .addSubcommand((s) => s.setName('testnotify').setDescription('Send yourself sample check-in notices (owner only)'))
     .addSubcommand((s) => s.setName('help').setDescription('How the bot works'));
   await new REST().setToken(TOKEN).put(Routes.applicationCommands(APP_ID), { body: [cmd.toJSON()] });
@@ -278,6 +287,31 @@ async function notifyTick() {
   }
 }
 
-client.once(Events.ClientReady, () => { setInterval(notifyTick, 60_000); });
+
+let announcing = false;
+async function announceTick() {
+  if (announcing) return;
+  announcing = true;
+  try {
+    const r = await api<{ channelId: string | null; items: any[] }>('announce', { due: true });
+    if (!r.channelId || !r.items?.length) return;
+    const ch = await client.channels.fetch(r.channelId).catch(() => null);
+    if (!ch || !('send' in ch)) { console.log('announce: channel not reachable'); return; }
+    for (const t of r.items) {
+      const e = new EmbedBuilder().setColor(0xe5ed43)
+        .setTitle(`🏆 ${t.title_en}`)
+        .setDescription(`\u200F${t.title_ar}\n\u200F🟢 التسجيل اتفتح!\n\n**Registration is open!**`)
+        .setFooter({ text: 'RAGE Tournaments' });
+      if (t.starts_at) e.addFields({ name: '⏰ Starts (Cairo) · يبدأ', value: new Date(t.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·') });
+      if (t.prize_summary_en || t.prize_summary_ar) e.addFields({ name: '🎁 Prize · الجايزة', value: String(t.prize_summary_en || t.prize_summary_ar).slice(0, 300) });
+      if (t.cover) e.setImage(t.cover);
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(t.url).setLabel('سجل دلوقتي | Register now'));
+      const sent = await (ch as any).send({ embeds: [e], components: [row] }).catch((er: unknown) => { console.error('announce send', er); return null; });
+      if (sent) await api('announce', { ack: { tournamentId: t.id, messageId: sent.id } });
+    }
+    console.log(`announce: ${r.items.length} tournament(s)`);
+  } catch (e) { console.error('announceTick', e); } finally { announcing = false; }
+}
+client.once(Events.ClientReady, () => { setInterval(notifyTick, 60_000); setInterval(announceTick, 60_000); });
 
 client.login(TOKEN);
