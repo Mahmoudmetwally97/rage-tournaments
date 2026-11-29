@@ -485,7 +485,7 @@ export async function createTournament(f: FormData) {
     return fail('الرابط لازم يكون حروف إنجليزي صغيرة وأرقام وشرطات / Slug must be lowercase letters, numbers and dashes');
   }
   const fmt = s(f, 'format') || 'ffa';
-  const isTeam = fmt === 'sd_single';
+  const isTeam = fmt === 'sd_single' || fmt === 'sd_double';
   const isDuel = fmt.startsWith('duel_') || fmt.startsWith('sniper_');
   const duelFormat = fmt.endsWith('_double') ? 'double_elim' : 'single_elim';
   const duelVariant = fmt.startsWith('sniper_') ? 'sniper' : 'standard';
@@ -580,7 +580,7 @@ export async function createTournament(f: FormData) {
     // The team stage starts as the old 'knockout' format, which the BO1/BO3 setting rejects. Make it a real single-elimination bracket now.
     const { data: ts } = await sb.from('stages').select('id').eq('tournament_id', tid).eq('stage_order', 1).maybeSingle();
     if (ts?.id) {
-      const { error: e1b } = await sb.rpc('admin_set_stage_format', { p_stage_id: ts.id, p_format: 'single_elim' });
+      const { error: e1b } = await sb.rpc('admin_set_stage_format', { p_stage_id: ts.id, p_format: fmt === 'sd_double' ? 'double_elim' : 'single_elim' });
       if (e1b) return rollback(e1b.message);
     }
   } else if (isDuel) {
