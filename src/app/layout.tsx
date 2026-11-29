@@ -16,6 +16,7 @@ const DESC = `Independent Esports Tournament Management Platform for ${BRAND.wor
 const baseMeta: Metadata = {
   title: { default: BRAND.name, template: `%s | ${BRAND.name}` },
   description: DESC,
+  icons: { icon: BRAND.images.favicon },
   openGraph: {
     type: 'website',
     siteName: BRAND.name,

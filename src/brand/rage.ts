@@ -11,7 +11,7 @@ export const rage: BrandConfig = {
   accountName: 'RAGE',
   emailPlaceholder: 'player@ragegames.net',
   ignPlaceholder: '[EG]ProSniper',
-  images: { logo: '/brand/logo-rage-fire.png', cover: '/brand/rage-characters.png', og: '/brand/og-default.jpg' },
+  images: { logo: '/brand/logo-rage-fire.png', navLogo: null, cover: '/brand/rage-characters.png', og: '/brand/og-default.jpg', favicon: '/favicon.ico' },
   colors: {
     accent: '#e5ed43',
     accentHover: '#eef46b',

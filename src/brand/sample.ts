@@ -11,7 +11,7 @@ export const sample: BrandConfig = {
   accountName: 'NOVA',
   emailPlaceholder: 'player@example.com',
   ignPlaceholder: 'NovaPlayer#EU1',
-  images: { logo: '/brand/logo-rage-fire.png', cover: '/brand/rage-characters.png', og: '/brand/og-default.jpg' },
+  images: { logo: '/brand/logo-rage-fire.png', navLogo: null, cover: '/brand/rage-characters.png', og: '/brand/og-default.jpg', favicon: '/favicon.ico' },
   colors: {
     accent: '#ff4d8d',
     accentHover: '#ff78a9',

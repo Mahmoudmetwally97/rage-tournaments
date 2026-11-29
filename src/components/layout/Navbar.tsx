@@ -110,8 +110,15 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href={`/${locale}`} className="brand-lockup" aria-label={BRAND.name}>
-          <span className="brand-wordmark">{BRAND.wordmark}</span>
-          <span className="brand-sublabel">{BRAND.sublabel[locale]}</span>
+          {BRAND.images.navLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={BRAND.images.navLogo} alt={BRAND.name} className="h-8 w-auto" />
+          ) : (
+            <>
+              <span className="brand-wordmark">{BRAND.wordmark}</span>
+              <span className="brand-sublabel">{BRAND.sublabel[locale]}</span>
+            </>
+          )}
         </Link>
 
         <nav className="hidden md:flex items-center gap-1.5 text-sm font-bold">

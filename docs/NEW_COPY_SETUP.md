@@ -37,8 +37,28 @@ and register it in `src/brand/index.ts` (one line). Put the new images in `publi
 5. **Discord bot (optional).** Create a NEW Discord app for that server. The bot code is on the
    `feat/discord-results-bot` branch (`bot/`). Give it that site's URL and keys, not the Rage ones.
 6. **Domain.** Add the domain in Vercel and point DNS to it. Update `NEXT_PUBLIC_SITE_URL`.
-7. **Favicon.** Replace `public/favicon.ico`.
+7. **Images.** Replace the files in the image table below (same name, or new name plus the path in the brand file).
 8. **Check.** Open the site in both languages, create a test tournament, register a fake player, then delete them.
+
+## Image slots (everything you can change)
+
+Files live in `public/brand/` (the favicon in `public/`). Paths are set in `images` inside the brand file.
+
+| Brand field | Default file | What it is | Where it shows | Size and format |
+| --- | --- | --- | --- | --- |
+| `images.logo` | `public/brand/logo-rage-fire.png` | Wide logo | Login and sign-up card, featured tournament card on the home page | PNG, transparent, about 850x340 (2.5:1), light colors for the dark page |
+| `images.navLogo` | none (text wordmark) | Top bar logo, optional | Top bar on every page, replaces the text name when set | PNG, transparent, about 400x120, shown 32px high |
+| `images.cover` | `public/brand/rage-characters.png` | Hero art and default tournament art | Home page hero background, and the cover of every tournament that has no cover of its own (cards, tournament page, admin) | 1672x941 (16:9), PNG or JPG, under 500 KB, main subject on the right, dark edges |
+| `images.og` | `public/brand/og-default.jpg` | Link preview image | When the site link is shared on Discord, WhatsApp, Facebook | JPG 1200x630 |
+| `images.favicon` | `public/favicon.ico` | Browser tab icon | Browser tab and bookmarks | Square, 64x64 or larger, .ico or .png |
+
+Images that are NOT files in the code, they are uploaded inside the site and stored in that copy's own Supabase storage:
+- Tournament cover: the admin sets it per tournament (overrides `images.cover`).
+- Team logos: the team captain uploads them.
+- Player avatars: from the profile or the Google/Discord login.
+
+Not used by the site now: `public/brand/rage-weapon.png` and `public/brand/rage-icon-1024.png`. Delete them in a new copy.
+The share card image (`/api/card`) has no logo file, only the brand name and colors.
 
 ## Things that stay separate per copy
 Database and accounts, Vercel project and env vars, Discord app and bot, domain, Supabase auth settings.
@@ -48,4 +68,3 @@ Players and tournaments of one copy never show in another.
 - Tournament texts written in the admin (titles, rules, prizes) live in the database, so a new copy starts empty.
 - The Rules text and some long help texts inside the admin are written for esports in general, not for one game.
 - Fonts are shared (Barlow, Cairo). Changing fonts is a code change, not a brand file field.
-- The share-card image (/api/card) uses the brand colors and name but not the logo file.

@@ -20,14 +20,24 @@ export type BrandConfig = {
   emailPlaceholder: string;
   /** Example in-game name shown in registration fields. */
   ignPlaceholder: string;
-  /** Images, files inside /public. */
+  /**
+   * IMAGE SLOTS. Put the files in /public/brand and write the path here. Same file name = overwrite in place.
+   * See docs/NEW_COPY_SETUP.md for sizes and where each one shows.
+   */
   images: {
-    /** Logo mark (square or wide, transparent PNG). */
+    /** Wide logo. Shows on the login/sign-up card and the featured tournament card on the home page.
+     *  Transparent PNG, about 850x340 (2.5:1), light on dark. */
     logo: string;
-    /** Hero + default tournament cover. */
+    /** Top bar logo. Optional: null keeps the text wordmark. When set, the image replaces the wordmark.
+     *  Transparent PNG, about 400x120, height shows at 32px. */
+    navLogo: string | null;
+    /** Hero background on the home page AND the default art for every tournament without its own cover
+     *  (tournament cards, tournament page, admin). 1672x941 (16:9) PNG or JPG, keep under 500 KB. Subject on the right. */
     cover: string;
-    /** Share image (1200x630). */
+    /** Share image shown when the link is posted on Discord/WhatsApp/Facebook. 1200x630 JPG. */
     og: string;
+    /** Browser tab icon. Square, 64x64 or larger, .ico or .png. */
+    favicon: string;
   };
   colors: {
     /** Main brand color: buttons, highlights, lines. */
