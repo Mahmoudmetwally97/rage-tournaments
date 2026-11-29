@@ -32,14 +32,14 @@ function MatchCard({ m, ar, renderAction }: { m: BMatch; ar: boolean; renderActi
   );
 }
 
-function Columns({ groups, renderAction, labels }: { groups: BMatch[][]; renderAction?: (m: BMatch) => React.ReactNode; labels: (i: number) => string }) {
+function Columns({ groups, renderAction, labels, ar }: { groups: BMatch[][]; renderAction?: (m: BMatch) => React.ReactNode; labels: (i: number) => string; ar: boolean }) {
   return (
     <div className="flex min-w-max gap-6">
       {groups.map((ms, i) => (
         <div key={i} className="flex w-[270px] shrink-0 flex-col justify-around gap-3">
           <p className="text-[11px] font-extrabold tracking-widest text-[#e5ed43]">{labels(i)}</p>
           {ms.map((m) => (
-            <MatchCard key={m.id} m={m} renderAction={renderAction} ar={false} />
+            <MatchCard key={m.id} m={m} renderAction={renderAction} ar={ar} />
           ))}
         </div>
       ))}
@@ -73,13 +73,13 @@ export function TeamBracket({
         <div>
           <p className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-[#f4f4ed]">{ar ? 'مسار الفائزين' : "Winners bracket"}</p>
           <div className="overflow-x-auto pb-2">
-            <Columns groups={sides!.winners} renderAction={renderAction} labels={(i) => roundName(i, sides!.winners.length, ar)} />
+            <Columns groups={sides!.winners} renderAction={renderAction} ar={ar} labels={(i) => roundName(i, sides!.winners.length, ar)} />
           </div>
         </div>
         <div>
           <p className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-[#f4f4ed]">{ar ? 'مسار الخاسرين' : 'Losers bracket'}</p>
           <div className="overflow-x-auto pb-2">
-            <Columns groups={sides!.losers} renderAction={renderAction} labels={(i) => (ar ? `دور الخاسرين ${i + 1}` : `Losers round ${i + 1}`)} />
+            <Columns groups={sides!.losers} renderAction={renderAction} ar={ar} labels={(i) => (ar ? `دور الخاسرين ${i + 1}` : `Losers round ${i + 1}`)} />
           </div>
         </div>
         <div>
@@ -122,6 +122,7 @@ export function TeamBracket({
         <Columns
           groups={shown}
           renderAction={renderAction}
+          ar={ar}
           labels={(i) => roundName(selectedRound && selectedRound >= 1 ? selectedRound - 1 : i, rounds.length, ar)}
         />
       </div>

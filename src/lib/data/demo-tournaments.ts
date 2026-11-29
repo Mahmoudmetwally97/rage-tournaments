@@ -9,8 +9,9 @@ export interface DemoTournament {
   gameAr: string;
   gameEn: string;
   competitionType: 'solo' | 'team';
-  formatKey: 'ffa' | 'groups_knockout' | 'points';
+  formatKey: 'ffa' | 'groups_knockout' | 'points' | 'single_elim' | 'double_elim';
   formatLabel: string;
+  formatRaw?: string;
   status: 'upcoming' | 'registration_open' | 'registration_closed' | 'check_in' | 'ready' | 'live' | 'completed' | 'cancelled' | 'suspended';
   registeredCount: number;
   maxParticipants: number; // 0 = unlimited

@@ -64,6 +64,8 @@ export function formatLabel(fmt: string, ar: boolean): string {
   const f = fmt.toLowerCase();
   if (f === 'ffa') return ar ? 'FFA: كل لاعب لنفسه' : 'FFA (free for all)';
   if (f === 'points') return ar ? 'نظام نقاط' : 'Points';
+  if (f === 'single_elim') return ar ? 'إقصاء مباشر' : 'Single elimination';
+  if (f === 'double_elim') return ar ? 'إقصاء مزدوج' : 'Double elimination';
   if (f.includes('knockout')) return ar ? 'مجموعات ثم إقصاء' : 'Groups + knockout';
   return fmt.toUpperCase();
 }

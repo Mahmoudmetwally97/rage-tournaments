@@ -77,7 +77,17 @@ function mapRow(row: TournamentRow, stages: StageRow[], registeredCount: number,
     gameAr: row.games?.name_ar ?? 'RAGE',
     gameEn: row.games?.name_en ?? 'RAGE',
     competitionType: row.competition_type,
-    formatKey: primaryFormat === 'ffa' ? 'ffa' : primaryFormat === 'points' ? 'points' : 'groups_knockout',
+    formatKey:
+      primaryFormat === 'ffa'
+        ? 'ffa'
+        : primaryFormat === 'points'
+          ? 'points'
+          : primaryFormat === 'single_elim'
+            ? 'single_elim'
+            : primaryFormat === 'double_elim'
+              ? 'double_elim'
+              : 'groups_knockout',
+    formatRaw: primaryFormat,
     formatLabel: primaryFormat.toUpperCase(),
     status: STATUS_MAP[row.status] ?? 'upcoming',
     registeredCount,
