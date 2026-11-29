@@ -21,7 +21,7 @@ function MatchCard({ m, ar, renderAction }: { m: BMatch; ar: boolean; renderActi
                 <span className="truncate">{p.name}</span>
               </>
             ) : (
-              <span className="text-[#6f7276]">{m.winnerId && !p ? 'BYE' : ar ? 'بانتظار الفريق' : 'TBD'}</span>
+              <span className="text-[#6f7276]">{m.winnerId && !p ? 'BYE' : ar ? 'بانتظار الخصم' : 'TBD'}</span>
             )}
           </span>
           <span className="ltr-isolate text-xs">{sc ?? ''}</span>
@@ -34,9 +34,9 @@ function MatchCard({ m, ar, renderAction }: { m: BMatch; ar: boolean; renderActi
 
 function Columns({ groups, renderAction, labels, ar }: { groups: BMatch[][]; renderAction?: (m: BMatch) => React.ReactNode; labels: (i: number) => string; ar: boolean }) {
   return (
-    <div className="flex min-w-max gap-6">
+    <div className="flex w-full gap-4">
       {groups.map((ms, i) => (
-        <div key={i} className="flex w-[270px] shrink-0 flex-col justify-around gap-3">
+        <div key={i} className="flex min-w-[240px] flex-1 flex-col justify-around gap-3">
           <p className="text-[11px] font-extrabold tracking-widest text-[#e5ed43]">{labels(i)}</p>
           {ms.map((m) => (
             <MatchCard key={m.id} m={m} renderAction={renderAction} ar={ar} />

@@ -30,7 +30,7 @@ export default async function MatchesPage({
     const ar = locale === 'ar';
     const isDouble = format === 'double_elim';
     const isSolo = mode !== 'team';
-    const whoPlural = isSolo ? (ar ? 'لاعبين' : 'players') : (ar ? 'تيمات' : 'teams');
+    const whoPlural = isSolo ? (ar ? 'اللاعبين' : 'players') : (ar ? 'التيمات' : 'teams');
     return (
       <div className="space-y-4">
         <Flash ok={sp.ok} err={sp.err} />
