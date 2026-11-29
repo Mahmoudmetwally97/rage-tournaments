@@ -62,7 +62,16 @@ export default async function LeaderboardsPage({
                     <td className="p-3 font-extrabold text-[#e5ed43]">{r.rank}</td>
                     <td className="p-3 font-bold text-[#f4f4ed]">{r.ign}</td>
                     <td className="p-3 font-extrabold text-[#e5ed43]">{Number(r.points)}</td>
-                    <td className="p-3 font-bold" data-testid="streak">{r.win_streak > 0 ? `🔥 ${r.win_streak}` : '-'}</td>
+                    <td className="p-3 font-bold" data-testid="streak">
+                      {r.win_streak > 0 ? (
+                        <span className="inline-flex items-center gap-1 text-[#e5ed43]" title={ar ? 'سلسلة فوز' : 'Win streak'}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0" fill="currentColor">
+                            <path d="M13.5 0.67s0.74 2.65 0.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l0.03-0.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-0.36 3.6-1.21 4.62-2.58 0.39 1.29 0.59 2.65 0.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" />
+                          </svg>
+                          <span className="font-extrabold">{r.win_streak}</span>
+                        </span>
+                      ) : '-'}
+                    </td>
                     <td className="p-3">{r.kills}</td>
                     <td className="p-3">{r.played}</td>
                   </tr>
