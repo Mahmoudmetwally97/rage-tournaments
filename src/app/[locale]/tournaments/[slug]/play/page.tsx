@@ -110,6 +110,13 @@ export default async function PlayPage({
     let nowSet = false;
     pathSteps = defs.map((d) => { if (d.done) return { key: d.key, title: d.title, desc: d.desc, state: 'done' as const }; if (!nowSet) { nowSet = true; return { key: d.key, title: d.title, desc: d.desc, state: 'now' as const }; } return { key: d.key, title: d.title, desc: d.desc, state: 'todo' as const }; });
     const nowKey = pathSteps.find((s) => s.state === 'now')?.key;
+    const roomCode = (t as { room_code?: string | null }).room_code;
+    const roomLink = (t as { room_link?: string | null }).room_link;
+    if (nowKey === 'room' && checked && (roomCode || roomLink) && ['check_in', 'live', 'ready'].includes(t.status)) {
+      const rs = pathSteps.find((x) => x.key === 'room');
+      if (rs) { rs.title = tr(locale, 'الروم مفتوحة', 'Room is open'); rs.desc = roomCode ? tr(locale, `كود الروم: ${roomCode}`, `Room code: ${roomCode}`) : tr(locale, 'ادخل الروم دلوقتي', 'Join the room now'); }
+      pathAction = { href: roomLink || '#my-entry', label: tr(locale, 'افتح الروم', 'Open Room') };
+    }
     if (nowKey === 'checkin' || nowKey === 'approved') pathAction = { href: '#my-entry', label: tr(locale, 'روح لمشاركتي', 'Go to my entry') };
   }
   const sections = (t.rules_sections ?? []) as { title_ar: string; title_en: string; body_ar: string; body_en: string }[];
