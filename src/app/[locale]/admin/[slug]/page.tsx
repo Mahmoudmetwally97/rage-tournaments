@@ -45,11 +45,12 @@ export default async function AdminOverview({
   const stageIds = new Set((stages ?? []).map((s) => s.id));
   const ms = (matches ?? []).filter((m) => stageIds.has(m.stage_id));
   const doneMs = ms.filter((m) => m.status === 'completed').length;
+  const isTeam = (t as { competition_type?: string }).competition_type === 'team';
 
   const checklist: [string, boolean][] = [
-    [tr(locale, 'إعدادات البطولة (عدد اللاعبين، حجم المجموعة)', 'Settings (capacity, group size)'), (t!.max_participants ?? 0) > 0],
+    [isTeam ? tr(locale, 'إعدادات البطولة (عدد الفرق)', 'Settings (team capacity)') : tr(locale, 'إعدادات البطولة (عدد اللاعبين، حجم المجموعة)', 'Settings (capacity, group size)'), (t!.max_participants ?? 0) > 0],
     [tr(locale, 'التاريخ محدد', 'Date set'), Boolean(t!.starts_at)],
-    [tr(locale, 'نقاط المركز والكيلز', 'Placement and kill points'), Boolean(rule?.placement_points) && Object.keys(rule?.placement_points ?? {}).length > 0 && !(rule as { is_default?: boolean } | null)?.is_default],
+    [isTeam ? tr(locale, 'نظام البراكت (BO1/BO3)', 'Bracket format (BO1/BO3)') : tr(locale, 'نقاط المركز والكيلز', 'Placement and kill points'), Boolean(rule?.placement_points) && Object.keys(rule?.placement_points ?? {}).length > 0 && !(rule as { is_default?: boolean } | null)?.is_default],
     [tr(locale, 'الجوائز', 'Prizes'), (pools ?? []).length > 0],
     [tr(locale, 'القواعد', 'Rules sections'), (t!.rules_sections ?? []).length > 0],
     [tr(locale, 'لاعبين مقبولين', 'Accepted players'), count('confirmed') + count('checked_in') > 0],
@@ -110,8 +111,12 @@ export default async function AdminOverview({
                 </form>
               </Step>
 
-              <Step n={4} title={tr(locale, 'توزيع المرحلة الأولى', 'Seed the first stage')} desc={tr(locale, 'قسّم اللي عملوا تشيك إن على مجموعات وانشر البراكت.', 'Split checked-in players into groups and publish the bracket.')} done={seeded} current={currentIdx === 3}>
-                {checkedIn > 0 ? (
+              <Step n={4} title={isTeam ? tr(locale, 'توليد البراكت', 'Generate the bracket') : tr(locale, 'توزيع المرحلة الأولى', 'Seed the first stage')} desc={isTeam ? tr(locale, 'ولّد البراكت من الفرق اللي عملت تشيك إن، من صفحة الماتشات.', 'Generate the bracket from checked-in teams on the Matches page.') : tr(locale, 'قسّم اللي عملوا تشيك إن على مجموعات وانشر البراكت.', 'Split checked-in players into groups and publish the bracket.')} done={seeded} current={currentIdx === 3}>
+                {isTeam ? (
+                  <a href={`/${locale}/admin/${slug}/matches?stage=1`} className="clip-btn bg-[#e5ed43] px-4 py-2 text-xs font-extrabold text-[#0b0c0d]">
+                    {tr(locale, 'ولّد البراكت', 'Generate bracket')}
+                  </a>
+                ) : checkedIn > 0 ? (
                   <form action={seedFirstStage}>
                     <Hidden values={{ locale, slug, tid, publish: '1' }} />
                     <Btn tone="primary">{tr(locale, 'وزّع وانشر البراكت', 'Seed and publish bracket')}</Btn>
@@ -198,8 +203,8 @@ export default async function AdminOverview({
           <Hidden values={{ locale, slug, tid }} />
           <label className="text-xs text-[#a4a6aa]">العنوان AR<input name="title_ar" defaultValue={t!.title_ar} className={inputCls} /></label>
           <label className="text-xs text-[#a4a6aa]">Title EN<input name="title_en" defaultValue={t!.title_en} className={inputCls} /></label>
-          <label className="text-xs text-[#a4a6aa]">{tr(locale, 'أقصى عدد لاعبين (0 = مفتوح)', 'Max players (0 = open)')}<input name="max_participants" type="number" min={0} defaultValue={t!.max_participants} className={inputCls} /></label>
-          <label className="text-xs text-[#a4a6aa]">{tr(locale, 'لاعبين في المجموعة', 'Players per group')}<input name="room_size" type="number" min={2} defaultValue={t!.room_size} className={inputCls} /></label>
+          <label className="text-xs text-[#a4a6aa]">{isTeam ? tr(locale, 'أقصى عدد فرق (0 = مفتوح)', 'Max teams (0 = open)') : tr(locale, 'أقصى عدد لاعبين (0 = مفتوح)', 'Max players (0 = open)')}<input name="max_participants" type="number" min={0} defaultValue={t!.max_participants} className={inputCls} /></label>
+          {!isTeam && <label className="text-xs text-[#a4a6aa]">{tr(locale, 'لاعبين في المجموعة', 'Players per group')}<input name="room_size" type="number" min={2} defaultValue={t!.room_size} className={inputCls} /></label>}
           <label className="text-xs text-[#a4a6aa]">{tr(locale, 'موعد البداية (توقيت القاهرة، فارغ = لم يحدد)', 'Start (Cairo time, empty = TBD)')}<input name="starts_at" type="datetime-local" lang="en-GB" dir="ltr" defaultValue={local(t!.starts_at)} className={inputCls} /></label>
           <label className="text-xs text-[#a4a6aa]">{tr(locale, 'فتح التشيك إن', 'Check-in opens')}<input name="checkin_opens_at" type="datetime-local" lang="en-GB" dir="ltr" defaultValue={local(t!.checkin_opens_at)} className={inputCls} /></label>
           <label className="text-xs text-[#a4a6aa]">{tr(locale, 'قفل التشيك إن', 'Check-in closes')}<input name="checkin_closes_at" type="datetime-local" lang="en-GB" dir="ltr" defaultValue={local(t!.checkin_closes_at)} className={inputCls} /></label>

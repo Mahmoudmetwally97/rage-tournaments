@@ -153,7 +153,7 @@ export default async function PlayPage({
           <div className="space-y-3">
             <p className="text-sm text-[#f4f4ed]">
               <strong>{mine.ign_snapshot}</strong> <Pill on={mine.status === 'checked_in' || mine.status === 'confirmed'}>{tr(locale, ...(STATUS_TXT[mine.status] ?? [mine.status, mine.status]))}</Pill>
-              <span className="ms-2 text-xs text-[#6f7276] ltr-isolate">{mine.registration_code}</span>
+              {!isTeam && <span className="ms-2 text-xs text-[#6f7276] ltr-isolate">{mine.registration_code}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
               {(t.status === 'check_in' || (t.starts_at && ['registration_open','registration_closed','ready'].includes(t.status) && Date.now() >= new Date(t.starts_at).getTime() - 40 * 60000 && Date.now() < new Date(t.starts_at).getTime() + 6 * 3600000)) && mine.status === 'confirmed' && (!isTeam || isCaptain) && (
@@ -174,7 +174,9 @@ export default async function PlayPage({
             )}
           </div>
         ) : isTeam && t.status === 'registration_open' ? (
-          myTeams.length > 0 ? (
+          <>
+          <p className="mb-2 text-xs font-bold text-[#e5ed43]">{tr(locale, `كل فريق: ${t.team_size ?? 5} لاعبين أساسيين + ${t.substitute_slots ?? 2} احتياطي.`, `Each team: ${t.team_size ?? 5} starters + ${t.substitute_slots ?? 2} subs.`)}</p>
+          {myTeams.length > 0 ? (
             <form action={playerRegisterTeam} className="flex flex-wrap gap-2">
               <Hidden values={hid} />
               <select name="team_id" required className={`${inputCls} w-full max-w-xs`}>
@@ -188,7 +190,8 @@ export default async function PlayPage({
               {tr(locale, 'قائد التيم بس هو اللي بيسجل. ', 'Only a team leader can register. ')}
               <Link className="font-bold text-[#e5ed43]" href={`/${locale}/teams`}>{tr(locale, 'اعمل تيم أو شوف تيمك', 'Create or view your team')}</Link>
             </p>
-          )
+          )}
+          </>
         ) : t.status === 'registration_open' ? (
           <form action={playerRegister} className="flex flex-wrap gap-2">
             <Hidden values={hid} />

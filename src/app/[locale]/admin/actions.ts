@@ -246,7 +246,7 @@ export async function saveSettings(f: FormData) {
     title_ar: s(f, 'title_ar'),
     title_en: s(f, 'title_en'),
     max_participants: Number(s(f, 'max_participants') || 0),
-    room_size: Number(s(f, 'room_size') || 25),
+    ...(f.has('room_size') ? { room_size: Number(s(f, 'room_size') || 25) } : {}),
     requires_approval: f.get('requires_approval') === 'on',
     is_test: f.get('is_test') === 'on',
     contact_url: s(f, 'contact_url'),
