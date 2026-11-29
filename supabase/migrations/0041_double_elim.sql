@@ -28,7 +28,7 @@ BEGIN
   DELETE FROM matches WHERE stage_id = v_stage.id;
 
   CREATE TEMP TABLE IF NOT EXISTS _de (side text, rnd integer, num integer, id uuid, PRIMARY KEY (side, rnd, num)) ON COMMIT DROP;
-  DELETE FROM _de;
+  TRUNCATE _de;
 
   -- winners bracket
   FOR r IN 1..v_k LOOP
