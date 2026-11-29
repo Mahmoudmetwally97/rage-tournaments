@@ -1,37 +1,108 @@
-> New copy for another server or game: see docs/NEW_COPY_SETUP.md (brand file in src/brand).
+# Tournament platform (RAGE Tournaments, white-label ready)
 
-# RAGE Tournaments (Rage Cup)
+An esports tournament site: players sign up, register, check in and follow live standings and brackets. Organizers run everything from an admin console. Arabic (RTL) and English. One codebase can run many differently branded copies: each copy has its own brand file, database, Vercel project, Discord bot and domain.
 
-Tournament platform for the game RAGE (FFA, solo). Next.js 15 App Router, Supabase (Postgres, Auth, RLS and RPCs), Vercel. Arabic (RTL) and English.
+> Status: preview builds only. Branch `feat/white-label-brand-config` (built on `feat/home-redesign-broadcast`). Nothing here is merged to the default branch or in production.
+> Quick links: [new copy guide](docs/NEW_COPY_SETUP.md), [project notes for AI assistants](CLAUDE.md), other docs in `docs/`.
 
-Status: preview build on branch `feat/premium-ui-redesign`. Not merged to the default branch, not in production. Content is placeholder where marked (date, prizes, points).
+## ملخص سريع بالعربي
+- الموقع: Next.js (واجهة + سيرفر في نفس المشروع) وقاعدة البيانات Supabase (Postgres + دخول المستخدمين + صلاحيات). مفيش سيرفر باك منفصل: المنطق كله دوال SQL في قاعدة البيانات، والموقع بينادي عليها.
+- البوت (اختياري): برنامج Node منفصل بيقرا سكرين شوت النتايج من ديسكورد، وموجود على فرع `feat/discord-results-bot` (لسه متدمجش في الفرع ده).
+- هوية الموقع (الاسم، اللوجو، الألوان، اللينكات، اللعبة): ملف واحد `src/brand/<اسم>.ts`، والصور في `public/brand`. الجدول الكامل في `docs/NEW_COPY_SETUP.md`.
+- التشغيل المحلي: `npm install` ثم انسخ `.env.example` إلى `.env.local` واكتب مفاتيح Supabase ثم `npm run dev`.
+- أي نسخة جديدة محتاجة: Supabase جديد، Vercel جديد، دومين، وبوت ديسكورد لو عايز. ومحدش يفتح حاجة منهم من غير موافقة صاحب المشروع.
 
-## What is built
-- Public: home, tournaments list and detail (overview with stage path, rules, schedule and stages, participants, standings), leaderboard, player dashboard (my registrations), login and register.
-- Player flow: register, wait for approval, check in (opens 40 minutes before start, organizer can override), see own rank, standings and prizes, report an issue, claim a prize.
-- Organizer console (`/admin/<slug>`): overview checklist, participants (approve, reject, check in, ban), matches and scores (seed rooms from checked-in players, enter rank and kills per room, points = placement + kills), multi-stage (add stages, advance top N, stage strip), drag and drop of players between rooms (also a Move menu for touch; blocked once results exist, room size limit, organizer only), prizes and claims, rules editor (AR and EN sections), issues, dates in Cairo time.
-- Backend: migrations `supabase/migrations/0001` to `0010` (tables, RLS, RPCs for admin actions, stages, advance, move player, check-in).
-- Rules text loaded as draft (CrossFire-style FFA rules adapted to RAGE, team-only parts dropped).
+## What you need
+| Need | Why |
+| --- | --- |
+| Node.js 20.9 or newer (22 works) and npm | Next.js 16 and the tooling |
+| A Supabase project | Database, login, row-level security, storage |
+| A Vercel project (or any Node host) | Runs the Next.js site |
+| A Discord application (optional) | Only for the results bot |
+| A domain (optional) | Public address of one copy |
 
-## Run locally
+No keys are stored in the repo. `.env.example` has placeholders only. `.env.local` is git-ignored.
+
+## How it is built (frontend and backend)
+There is one Next.js app. There is no separate backend server.
+- **Frontend**: Next.js 16 App Router, React 19, Tailwind CSS 4, `motion` for animation. Pages live in `src/app/[locale]/...`, components in `src/components/`.
+- **Server side of the site**: server components, server actions (`src/app/[locale]/admin/actions.ts`) and two API routes: `/api/bracket` (public bracket data) and `/api/card` (shareable result image). `src/middleware.ts` refreshes the Supabase session.
+- **Backend logic**: Postgres functions (RPCs) and row-level security in `supabase/migrations/`. Admin actions call RPCs that check the caller's role in the database, so the browser can never skip a rule.
+- **Engine helpers** (`src/lib/engine/`): FFA rooms, groups, knockout bracket, seeding and tie-breakers, covered by unit tests.
+- **i18n**: `src/lib/i18n/dictionaries.ts` (Arabic and English texts, with `{brand}`, `{game}`, `{wordmark}`, `{account}` placeholders filled from the brand file).
+
+Packages (installed by `npm install`): next, react, react-dom, @supabase/ssr, @supabase/supabase-js, motion, zod. Dev: typescript, tailwindcss and @tailwindcss/postcss, eslint and eslint-config-next, vitest, @types/*. The bot has its own `package.json` (discord.js 14, tsx, typescript).
+
+## Environment variables (site)
+| Name | Where | Meaning |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | site | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | site | Public anon key (safe in the browser, protected by RLS) |
+| `NEXT_PUBLIC_SITE_URL` | site | Public address of this copy, no trailing slash |
+| `NEXT_PUBLIC_BRAND` | site | Brand file to use: `rage` (default) or your own id |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only | Needed only by the bot routes. Never in the browser, never in a file in git |
+
+## Run it locally, step by step
+1. Install Node 20.9+ and run `npm install`.
+2. In Supabase, create a project. Open the SQL editor and run every file in `supabase/migrations/` in file-name order (the numbering has gaps, that is fine: 0019, 0021 and 0024 belong to the bot branch).
+3. Run `supabase/scripts/new_copy_game.sql` only for a copy of another game. For Rage, the seeded game is already CrossFire - RAGE.
+4. `cp .env.example .env.local` and fill the Supabase URL and anon key. Optionally add `NEXT_PUBLIC_BRAND=sample` to see the rebranded sample.
+5. `npm run dev` and open http://localhost:3000 (it redirects to the default language).
+6. Sign up on the site, then make yourself organizer by editing the email in `supabase/scripts/promote_organizer.sql` and running it in the SQL editor.
+7. Open `/ar/admin` or `/en/admin`, create a tournament, and try the flow with fake accounts. Delete test data afterwards.
+
+Checks before pushing: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+## Make it look like another server (identity)
+- **Brand file**: `src/brand/rage.ts` is the live look. Copy `src/brand/sample.ts` to a new file, edit it, register it in `src/brand/index.ts`, and set `NEXT_PUBLIC_BRAND`.
+- It controls: name, top-bar word, tagline, registration code prefix, colors, links (website, Discord, Facebook), game name, which tournament types are on, and languages.
+- **Images** (all in `public/brand/`, favicon in `public/`): wide logo, optional top-bar logo, hero and default cover, share image, favicon. Sizes and where each shows are in the table in `docs/NEW_COPY_SETUP.md`. Tournament covers, team logos and player avatars are uploaded inside the site, not in code.
+- Colors reach the whole UI through CSS variables written by `src/brand/index.ts`. Do not hardcode hex colors in components: use `bg-brand-accent`, `text-brand-ink` and the other `brand-*` classes.
+
+## The systems (what the site can run)
+**Tournament types** (chosen when creating a tournament, `/admin/new`):
+- **FFA (solo, rooms)**: players are split into rooms (groups). In each room match, the organizer enters placement and kills. Points = placement points + kills points from the scoring table (default table is a placeholder until the organizer saves their own).
+- **Groups**: several rooms per stage, with names. Group names follow the page language.
+- **Stages**: a tournament has one or more stages. Final standing = total points and kills of all stages summed. The admin stage page shows 3 steps: enter results, points are added automatically, choose who advances.
+- **Advance**: Top N overall, Top N per group, or a total N decided when advancing. The qualifier list is shown before you confirm. The last stage has no qualify settings.
+- **SD teams (search and destroy)**: teams of 5 players plus 2 subs, single elimination or double elimination (with grand final), best-of per round.
+- **1v1 duels**: solo knockout reusing the team bracket code (`stages.participant_mode = 'solo'`), single or double elimination.
+- **Sniper variant**: 1v1 with snipers only (CrossFire specific, switch off with `modes.sniperVariant`).
+- **BO1 / BO3**: the semi-final and the final can each be best of 1 or best of 3 (`stages.semi_best_of`, `stages.final_best_of`).
+- **Check-in**: opens automatically 40 minutes before the start time (organizer can override). Only checked-in players are placed in rooms.
+- **Rooms**: the organizer can show a room code and room link (`tournaments.room_code`, `room_link`) to players in that room. Drag and drop moves players between rooms until results exist.
+- **Standings and leaderboards**: live standings per tournament, final results reveal, global player leaderboard (test tournaments are excluded), shareable result card image.
+- **Draw visibility**: FFA draws are private to the organizer and the players in the room (RLS). Knockout brackets are public.
+- **Roles**: player, moderator, super_admin, owner. Owner can grant admin, admins can grant moderators. Per-tournament admins also exist.
+- **Also built**: registration approval, bans, prizes and prize claims, rules editor (Arabic and English), issues and support, notifications bell, audit log, test tournaments.
+
+## Database (Supabase)
+- Tables, RLS policies and RPCs are all in `supabase/migrations/` (numbered; run in order). Highlights: 0001 games and profiles, 0004 tournaments and stages, 0007 groups, matches and results, 0008 RLS and RPCs, 0010 stages, advance and drag and drop, 0014 SD teams, 0041 double elimination, 0047 1v1 duels, 0048 best-of, 0061 room code and link, 0062 public duel brackets.
+- Every table has RLS on. A unit test (`tests/unit/security-migrations.test.ts`) checks the migrations for security rules.
+- Auth: email and password, plus Google and Discord login if you enable them in Supabase. Set the Site URL and redirect URLs to the copy's domain. Before launch turn "Confirm email" on with real SMTP.
+- Use a separate Supabase project per copy.
+
+## Discord results bot (optional)
+The bot reads result screenshots posted in linked Discord channels, stores them as pending on the site, and an organizer approves with a button or a check-mark reaction. Nothing is auto-approved.
+- Code: branch `feat/discord-results-bot`, folder `bot/`. Site side: `src/app/api/bot/*`, `src/lib/bot/*`, admin page `/admin/<slug>/bot`, migrations 0019, 0021, 0024. **This branch is not merged into the white-label branch yet**, so this copy has no bot until it is merged.
+- Steps: (1) create a Discord application and bot, turn on Message Content Intent; (2) in the bot folder run `npm install`, `npm run build`, `npm start` (or use the Dockerfile on Railway, Fly or Render); (3) set the bot env vars `DISCORD_BOT_TOKEN`, `DISCORD_APP_ID`, `RAGE_API_URL` (the site address) and `BOT_SHARED_SECRET` (24+ characters, same value on the site); (4) on the site set `BOT_SHARED_SECRET`, `BOT_OWNER_DISCORD_ID`, `SUPABASE_SERVICE_ROLE_KEY` and the vision key (`VISION_PROVIDER`, `VISION_MODEL`, and `GEMINI_API_KEY` or `OPENAI_API_KEY`); (5) invite the bot with View Channels, Send Messages, Embed Links, Add Reactions, Read Message History; (6) in a channel run `/rage link tournament:<slug>`.
+- Each copy needs its own Discord application and its own secret.
+
+## Deploy (Vercel)
+1. Import the repo as a new Vercel project.
+2. Set the environment variables from the table above.
+3. Every push to a branch gives a preview URL. Production is a separate decision and is not done here.
+4. Add the domain in Vercel and in Supabase Auth redirect URLs.
+
+## Tests
+`npm test` runs Vitest: engine tests (rooms, groups, knockout, tie-breakers) and migration security checks. Test with fake data only and delete it afterwards.
+
+## Folder map
 ```
-npm install
-cp .env.example .env.local   # fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
-npm run dev
+src/brand/           brand files (identity)        src/app/[locale]/   pages and admin console
+src/components/      UI pieces                     src/lib/engine/     tournament logic helpers
+src/lib/i18n/        Arabic and English texts      src/lib/supabase/   Supabase clients
+supabase/migrations/ database                      supabase/scripts/   one-off SQL helpers
+public/brand/        images                        docs/               product and design docs
+tests/unit/          Vitest tests
 ```
-Apply the SQL files in `supabase/migrations` in order to a Supabase project. Never put the service role key in the client or in Vercel env. Admin changes go through RPCs guarded by the organizer role.
-
-Checks: `npx tsc --noEmit`, `npm run lint`, `npm run build`.
-
-## What remains
-- Real start date, prizes and points table (placeholders are marked in the UI).
-- Anti-cheat download link and upload place, live-view setting, room-name delivery channel (flagged in the rules).
-- File upload for evidence, not built.
-- Before launch: turn Supabase "Confirm email" back on with custom SMTP, fix the Auth Site URL, set a spam-safe signup limit.
-- Mobile polish pass on the newest build, side panel on single-item pages.
-- Brand: lime `#e5ed43` on `#0d0e10` (confirmed). Gold is for prizes only.
-
-## Docs
-See `docs/` (PRD, architecture, database schema, RBAC, tournament engine, QA plan). The "Approved Direction" note in the PRD is repo text, not a recorded sign-off.
-
-No secrets are stored in this repo. `.env.example` has placeholders only.
