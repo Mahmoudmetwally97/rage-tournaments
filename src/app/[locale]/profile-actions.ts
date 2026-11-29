@@ -14,6 +14,10 @@ const ERR: Record<string, string> = {
   TOO_MANY_TEAMS: 'الحد الأقصى 3 تيمات تقودها / You can lead up to 3 teams',
   TEAM_TAG_2_TO_5: 'التاج من 2 إلى 5 حروف / Tag must be 2-5 characters',
   TEAM_NAME_TOO_SHORT: 'اسم التيم قصير / Team name is too short',
+  PASSWORD_TOO_SHORT: 'الباسورد الجديد لازم 8 حروف على الأقل / New password must be at least 8 characters',
+  PASSWORD_MISMATCH: 'الباسورد الجديد وتأكيده مش متطابقين / New password and confirmation do not match',
+  PASSWORD_SAME: 'الباسورد الجديد لازم يختلف عن الحالي / New password must be different from the current one',
+  CURRENT_PASSWORD_WRONG: 'الباسورد الحالي غلط / Current password is wrong',
   FORBIDDEN: 'ليس لديك صلاحية / Not allowed',
   UNAUTHORIZED: 'سجل دخول أولاً / Sign in first'
 };
@@ -173,4 +177,25 @@ export async function removeTeamImage(f: FormData) {
   await dropOld(sb, 'team-logos', (cur as Record<string, string | null> | null)?.[col]);
   bust(locale);
   return go(`/${locale}/teams/${tid}`, null);
+}
+
+/** Change the signed-in user's password. The current password is re-checked before the change. */
+export async function changePassword(f: FormData) {
+  const { sb, user } = await client();
+  const locale = s(f, 'locale') === 'en' ? 'en' : 'ar';
+  const url = `/${locale}/settings`;
+  const cur = String(f.get('current') ?? '');
+  const next = String(f.get('next') ?? '');
+  const conf = String(f.get('confirm') ?? '');
+  if (!cur) return go(url, 'CURRENT_PASSWORD_WRONG');
+  if (next.length < 8) return go(url, 'PASSWORD_TOO_SHORT');
+  if (next !== conf) return go(url, 'PASSWORD_MISMATCH');
+  if (next === cur) return go(url, 'PASSWORD_SAME');
+  if (!user.email) return go(url, 'UNAUTHORIZED');
+  const { error: bad } = await sb.auth.signInWithPassword({ email: user.email, password: cur });
+  if (bad) return go(url, 'CURRENT_PASSWORD_WRONG');
+  const { error } = await sb.auth.updateUser({ password: next });
+  if (error) return go(url, error.message);
+  revalidatePath(url);
+  return go(url, null);
 }

@@ -6,7 +6,7 @@ import { getCurrentUser, getSupabaseServerClient } from '@/lib/supabase/server';
 import { Btn, Card, Flash, Hidden, PageHero, inputCls } from '@/components/admin/ui';
 import { TeamLogo } from '@/components/tournaments/TeamLogo';
 import { CountrySelect, ImageInput, Label } from '@/components/profile/Fields';
-import { removeProfileImage, saveProfile } from '../profile-actions';
+import { changePassword, removeProfileImage, saveProfile } from '../profile-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +50,21 @@ export default async function SettingsPage({ params, searchParams }: { params: P
           <div className="mt-4"><Label>{tr(locale, 'نبذة', 'About')}</Label><textarea name="bio" rows={4} maxLength={300} defaultValue={p.bio ?? ''} className={inputCls} placeholder={tr(locale, 'اكتب نبذة عنك (لحد 300 حرف)', 'Enter your bio (up to 300 characters)')} /></div>
         </Card>
         <div className="flex justify-end"><Btn tone="primary">{tr(locale, 'حفظ', 'Save')}</Btn></div>
+      </form>
+      <form action={changePassword} className="space-y-4">
+        <Hidden values={{ locale }} />
+        <Card title={tr(locale, 'تغيير الباسورد', 'Change password')}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div><Label>{tr(locale, 'الباسورد الحالي', 'Current password')}</Label><input name="current" type="password" required autoComplete="current-password" dir="ltr" className={inputCls} data-testid="pw-current" /></div>
+            <div><Label>{tr(locale, 'الباسورد الجديد', 'New password')}</Label><input name="next" type="password" required minLength={8} autoComplete="new-password" dir="ltr" className={inputCls} data-testid="pw-next" /></div>
+            <div><Label>{tr(locale, 'تأكيد الباسورد الجديد', 'Confirm new password')}</Label><input name="confirm" type="password" required minLength={8} autoComplete="new-password" dir="ltr" className={inputCls} data-testid="pw-confirm" /></div>
+          </div>
+          <p className="mt-2 text-xs text-[#6f7276]">{tr(locale, 'لازم 8 حروف على الأقل، ولازم تكتب الباسورد الحالي عشان نتأكد إنه انت.', 'At least 8 characters. We ask for the current password to confirm it is you.')}</p>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <Link href={`/${locale}/forgot`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">{tr(locale, 'نسيت الباسورد؟', 'Forgot your password?')}</Link>
+            <Btn tone="primary">{tr(locale, 'تحديث الباسورد', 'Update password')}</Btn>
+          </div>
+        </Card>
       </form>
       {(p.avatar_url || p.cover_url) && (
         <div className="flex flex-wrap gap-2">
