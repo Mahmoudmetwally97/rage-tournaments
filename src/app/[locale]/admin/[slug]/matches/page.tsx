@@ -103,11 +103,6 @@ export default async function MatchesPage({
   const allDone = (matches ?? []).length > 0 && (matches ?? []).every((m) => m.status === 'completed');
   const ids = (matches ?? []).map((m) => m.id);
   const safe = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
-  const [{ data: parts }, { data: results }] = await Promise.all([
-    supabase.from('match_participants').select('match_id,registration_id,slot_number,registrations(ign_snapshot)').in('match_id', safe).order('slot_number'),
-    supabase.from('match_results').select('match_id,registration_id,placement,kills,points_awarded').in('match_id', safe).eq('is_current', true)
-  ]);
-
   const tableMatches: TableMatch[] = (matches ?? [])
     .map((m) => {
       const mp = (parts ?? []).filter((p) => p.match_id === m.id);
@@ -130,6 +125,11 @@ export default async function MatchesPage({
       };
     })
     .sort((a, b) => a.groupOrder - b.groupOrder || a.round - b.round);
+
+  const [{ data: parts }, { data: results }] = await Promise.all([
+    supabase.from('match_participants').select('match_id,registration_id,slot_number,registrations(ign_snapshot)').in('match_id', safe).order('slot_number'),
+    supabase.from('match_results').select('match_id,registration_id,placement,kills,points_awarded').in('match_id', safe).eq('is_current', true)
+  ]);
 
   return (
     <div className="space-y-4">
