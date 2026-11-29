@@ -12,6 +12,11 @@ function roundName(i: number, total: number, ar: boolean): string {
 function MatchCard({ m, ar, renderAction }: { m: BMatch; ar: boolean; renderAction?: (m: BMatch) => React.ReactNode }) {
   return (
     <div className={`clip-card border text-sm ${m.isReset ? 'border-[#e5ed43]' : 'border-[#2b2d30]'} bg-[#101113]`}>
+      {m.bestOf > 1 && (
+        <div className="flex justify-end border-b border-[#2b2d30] px-3 py-1">
+          <span className="text-[10px] font-extrabold tracking-wide text-[#e5ed43]">BO{m.bestOf}</span>
+        </div>
+      )}
       {([['a', m.a, m.scoreA], ['b', m.b, m.scoreB]] as const).map(([k, p, sc]) => (
         <div key={k} className={`flex items-center justify-between gap-2 px-3 py-2 ${k === 'a' ? 'border-b border-[#2b2d30]' : ''} ${p && m.winnerId === p.id ? 'bg-[#e5ed43]/10 font-extrabold text-[#e5ed43]' : 'text-[#f4f4ed]'}`}>
           <span className="flex min-w-0 items-center gap-2 truncate">

@@ -2,7 +2,7 @@ import { label } from '@/lib/labels';
 import { duelLabel } from '@/lib/format';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill, inputCls } from '@/components/admin/ui';
-import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, saveTeamMatchDe, setStageFormat, setStageVariant, updateStage, deleteStage, setBracketPublished } from '../../actions';
+import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, saveTeamMatchDe, setStageFormat, setStageVariant, setBracketBestOf, updateStage, deleteStage, setBracketPublished } from '../../actions';
 import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { DeleteStageForm } from '@/components/admin/DeleteStageForm';
 import { loadBracket } from '@/lib/bracket';
@@ -26,7 +26,7 @@ export default async function MatchesPage({
   const br = await loadBracket(supabase, tid);
   const isBracketStage = br.format === 'single_elim' || br.format === 'double_elim';
   if (t!.competition_type === 'team' || isBracketStage) {
-    const { rounds, sides, stageId, format, variant, mode } = br;
+    const { rounds, sides, stageId, format, variant, mode, semiBestOf, finalBestOf } = br;
     const ar = locale === 'ar';
     const isDouble = format === 'double_elim';
     const isSolo = mode !== 'team';
@@ -60,6 +60,29 @@ export default async function MatchesPage({
               <span className="text-[11px] text-[#6f7276]">{tr(locale, 'الشكل بس: بيغيّر اسم النظام وقواعد الماتش، البطولة نفسها 1v1.', 'Label only: it changes the format name and the match rules shown, the bracket itself is still 1v1.')}</span>
             </form>
           )}
+          {isSolo && (
+            <form action={setBracketBestOf} className="mt-3 flex flex-wrap items-end gap-3 border-t border-[#2b2d30] pt-3">
+              <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
+              <label className="text-xs text-[#a4a6aa]">
+                {tr(locale, 'طول ماتشات نصف النهائي', 'Semi-final match length')}
+                <select name="semi" defaultValue={String(semiBestOf)} className={inputCls} data-testid="semi-best-of">
+                  <option value="1">BO1 — ماتش واحد</option>
+                  <option value="3">BO3 — أفضل من ٣</option>
+                </select>
+              </label>
+              <label className="text-xs text-[#a4a6aa]">
+                {tr(locale, 'طول النهائي', 'Final match length')}
+                <select name="final" defaultValue={String(finalBestOf)} className={inputCls} data-testid="final-best-of">
+                  <option value="1">BO1 — ماتش واحد</option>
+                  <option value="3">BO3 — أفضل من ٣</option>
+                </select>
+              </label>
+              <Btn>{tr(locale, 'حفظ طول الماتش', 'Save match length')}</Btn>
+              <span className="text-[11px] text-[#6f7276]">
+                {tr(locale, 'باقي الماتشات BO1. في BO3 النتيجة بتتكتب مابات: 2-0 أو 2-1، واللي ياخد مابين يكسب.', 'Every other match stays BO1. In a BO3 the score is maps won, 2-0 or 2-1, and two maps win the match.')}
+              </span>
+            </form>
+          )}
         </Card>
 
         <Card
@@ -88,11 +111,16 @@ export default async function MatchesPage({
             selectedRound={Number(sp.round) || undefined}
             renderAction={(m) =>
               m.a && m.b ? (
-                <form action={isDouble ? saveTeamMatchDe : saveTeamMatch} className="flex items-center gap-1 border-t border-[#2b2d30] p-2">
+                <form action={isDouble ? saveTeamMatchDe : saveTeamMatch} className="flex flex-wrap items-center gap-1 border-t border-[#2b2d30] p-2">
                   <Hidden values={{ locale, slug, tid, match_id: m.id }} />
-                  <input name="score_a" type="number" min={0} required defaultValue={m.scoreA ?? ''} dir="ltr" className={`${inputCls} w-12 !py-1 text-center`} aria-label="A" />
+                  {m.bestOf > 1 && (
+                    <span className="text-[10px] font-extrabold text-[#e5ed43]" title={ar ? 'عدد المابات' : 'maps'}>
+                      BO{m.bestOf}
+                    </span>
+                  )}
+                  <input name="score_a" type="number" min={0} max={m.bestOf > 1 ? m.bestOf - 1 : undefined} required defaultValue={m.scoreA ?? ''} dir="ltr" className={`${inputCls} w-12 !py-1 text-center`} aria-label="A" />
                   <span className="text-[#6f7276]">-</span>
-                  <input name="score_b" type="number" min={0} required defaultValue={m.scoreB ?? ''} dir="ltr" className={`${inputCls} w-12 !py-1 text-center`} aria-label="B" />
+                  <input name="score_b" type="number" min={0} max={m.bestOf > 1 ? m.bestOf - 1 : undefined} required defaultValue={m.scoreB ?? ''} dir="ltr" className={`${inputCls} w-12 !py-1 text-center`} aria-label="B" />
                   <Btn tone="primary">{tr(locale, 'حفظ', 'Save')}</Btn>
                 </form>
               ) : null

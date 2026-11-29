@@ -57,6 +57,9 @@ const ERR: Record<string, string> = {
   WAITING_FOR_TEAMS: 'لسه الماتش مستني التيمات / Match is waiting for its teams',
   NO_DRAWS: 'مفيش تعادل، لازم فايز / No draws, there must be a winner',
   BAD_SCORE: 'نتيجة غير صالحة / Invalid score',
+  BO3_SCORE: 'الماتش ده BO3، اكتب المابات اللي كل واحد كسبها: 2-0 أو 2-1 / This match is BO3, enter maps won: 2-0 or 2-1',
+  BAD_BEST_OF: 'طول الماتش لازم BO1 أو BO3 / Match length must be BO1 or BO3',
+  NOT_A_BRACKET_STAGE: 'دي مش مرحلة براكت / This is not a bracket stage',
   RESULT_LOCKED: 'الماتش التالي اتلعب، مينفعش تعديل / Next match already played',
   LAST_SUPER_ADMIN: 'ده آخر أدمن، مينفعش يتشال / This is the last admin and cannot be removed',
   CANNOT_CHANGE_SELF: 'مينفعش تغير صلاحياتك بنفسك / You cannot change your own role',
@@ -644,6 +647,17 @@ export async function seedBracket(f: FormData) {
   const { error } = isDouble
     ? await sb.rpc('admin_seed_double_elim', { p_tournament_id: tid, p_stage_order: order })
     : await sb.rpc('admin_seed_bracket', { p_tournament_id: tid, p_stage_order: order });
+  await done(back(f, '/matches'), error?.message ?? null);
+}
+
+/** Choose BO1 or BO3 for the semi-final and the final of a bracket stage. */
+export async function setBracketBestOf(f: FormData) {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_set_bracket_best_of', {
+    p_stage_id: s(f, 'stage_id'),
+    p_semi: Number(s(f, 'semi') || 1),
+    p_final: Number(s(f, 'final') || 1)
+  });
   await done(back(f, '/matches'), error?.message ?? null);
 }
 
