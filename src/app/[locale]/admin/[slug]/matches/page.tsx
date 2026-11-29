@@ -15,7 +15,7 @@ export default async function MatchesPage({
   searchParams
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ ok?: string; err?: string; stage?: string }>;
+  searchParams: Promise<{ ok?: string; err?: string; stage?: string; round?: string }>;
 }) {
   const { locale: l, slug } = await params;
   const sp = await searchParams;
@@ -43,6 +43,8 @@ export default async function MatchesPage({
           <TeamBracket
             rounds={rounds}
             ar={ar}
+            base={`/${locale}/admin/${slug}/matches`}
+            selectedRound={Number(sp.round) || undefined}
             renderAction={(m) =>
               m.a && m.b ? (
                 <form action={saveTeamMatch} className="flex items-center gap-1 border-t border-[#2b2d30] p-2">
