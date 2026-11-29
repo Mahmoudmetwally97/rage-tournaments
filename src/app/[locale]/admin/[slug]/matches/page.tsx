@@ -1,13 +1,14 @@
 import { label } from '@/lib/labels';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill, inputCls } from '@/components/admin/ui';
-import { saveMatch, seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, reopenMatch, updateStage, deleteStage, setBracketPublished } from '../../actions';
+import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, updateStage, deleteStage, setBracketPublished } from '../../actions';
 import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { DeleteStageForm } from '@/components/admin/DeleteStageForm';
 import { loadBracket } from '@/lib/bracket';
 import { TeamBracket } from '@/components/tournaments/TeamBracket';
 import { RoomBoard } from '@/components/admin/RoomBoard';
 import { StageBracket } from '@/components/admin/StageBracket';
+import { MatchTable, type TableMatch } from '@/components/admin/MatchTable';
 
 export default async function MatchesPage({
   params,
@@ -77,7 +78,7 @@ export default async function MatchesPage({
   });
   const { data: matches } = await supabase
     .from('matches')
-    .select('id,status,round_number,match_number,group_id,groups(name)')
+    .select('id,status,round_number,match_number,group_id,groups(name,group_order)')
     .eq('stage_id', sel?.id ?? '00000000-0000-0000-0000-000000000000')
     .order('match_number')
     .order('round_number');
@@ -102,6 +103,29 @@ export default async function MatchesPage({
   const allDone = (matches ?? []).length > 0 && (matches ?? []).every((m) => m.status === 'completed');
   const ids = (matches ?? []).map((m) => m.id);
   const safe = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
+  const tableMatches: TableMatch[] = (matches ?? [])
+    .map((m) => {
+      const mp = (parts ?? []).filter((p) => p.match_id === m.id);
+      const res = new Map((results ?? []).filter((r) => r.match_id === m.id).map((r) => [r.registration_id, r]));
+      const g = m.groups as unknown as { name: string; group_order: number } | { name: string; group_order: number }[] | null;
+      const grp = Array.isArray(g) ? g[0] : g;
+      return {
+        id: m.id,
+        groupId: (m.group_id as string) ?? '',
+        groupName: grp?.name ?? '',
+        groupOrder: grp?.group_order ?? 0,
+        round: m.round_number as number,
+        status: m.status as string,
+        players: mp.map((p) => {
+          const r = res.get(p.registration_id);
+          const reg = p.registrations as unknown as { ign_snapshot: string } | { ign_snapshot: string }[] | null;
+          const ign = (Array.isArray(reg) ? reg[0]?.ign_snapshot : reg?.ign_snapshot) ?? '';
+          return { regId: p.registration_id, ign, rank: r?.placement != null ? String(r.placement) : '', kills: r?.kills != null ? String(r.kills) : '0', points: r ? String(Number(r.points_awarded)) : '' };
+        })
+      };
+    })
+    .sort((a, b) => a.groupOrder - b.groupOrder || a.round - b.round);
+
   const [{ data: parts }, { data: results }] = await Promise.all([
     supabase.from('match_participants').select('match_id,registration_id,slot_number,registrations(ign_snapshot)').in('match_id', safe).order('slot_number'),
     supabase.from('match_results').select('match_id,registration_id,placement,kills,points_awarded').in('match_id', safe).eq('is_current', true)
@@ -127,7 +151,7 @@ export default async function MatchesPage({
               <input name="top_n" type="number" min={1} defaultValue={sel?.qualify_count ?? 1} className={inputCls} aria-label="Top N" />
               <select name="advance_rule" defaultValue={sel?.advance_rule ?? 'top_n_overall'} className={inputCls} aria-label="Advance mode">
                 <option value="top_n_overall">{tr(locale, 'أفضل N في المرحلة كلها', 'Top N overall (all rooms together)')}</option>
-                <option value="top_n_per_group">{tr(locale, 'أفضل N من كل روم', 'Top N per room')}</option>
+                <option value="top_n_per_group">{tr(locale, 'أفضل N من كل مجموعة', 'Top N per group')}</option>
                 <option value="top_n_total">{tr(locale, 'إجمالي N متأهل موزعين على المجموعات (والباقي أحسن النتائج)', 'Total N across groups (rest filled by best overall)')}</option>
               </select>
               <Btn tone="primary">{tr(locale, 'ترقية وتوليد الغرف', 'Advance and seed rooms')}</Btn>
@@ -157,16 +181,28 @@ export default async function MatchesPage({
               <label className="block text-[11px] font-bold text-[#a4a6aa]">{tr(locale, 'طريقة الترقية', 'Advance mode')}</label>
               <select name="advance_rule" defaultValue={sel.advance_rule ?? 'top_n_overall'} className={inputCls} aria-label="Advance mode">
                 <option value="top_n_overall">{tr(locale, 'أفضل N في المرحلة كلها', 'Top N overall (all rooms together)')}</option>
-                <option value="top_n_per_group">{tr(locale, 'أفضل N من كل روم', 'Top N per room')}</option>
+                <option value="top_n_per_group">{tr(locale, 'أفضل N من كل مجموعة', 'Top N per group')}</option>
                 <option value="top_n_total">{tr(locale, 'إجمالي N متأهل موزعين على المجموعات (والباقي أحسن النتائج)', 'Total N across groups (rest filled by best overall)')}</option>
               </select>
               <Btn tone="primary">{tr(locale, 'حفظ التعديل', 'Save changes')}</Btn>
             </form>
             <div className="space-y-2">
               <p className="text-xs text-[#a4a6aa]">{tr(locale, 'الحذف بيمسح الغرف والماتشات بتاعة المرحلة، وبيرقّم المراحل اللي بعدها من جديد. لو فيها نتائج بيطلب تأكيد صريح، وكل حاجة بتتسجل في السجل.', 'Deleting removes this stage\'s rooms and matches and renumbers the later stages. If it has results you must confirm explicitly. Everything is audit-logged.')}</p>
-              <DeleteStageForm action={deleteStage} hidden={{ locale, slug, stage_id: sel.id, order: String(selOrder) }} ar={locale === 'ar'} name={locale === 'ar' ? sel.name_ar : sel.name_en} rooms={boardRooms.length || new Set((matches ?? []).map((m) => m.group_id)).size} matches={(matches ?? []).length} results={stageResultCount ?? 0} />
+              <DeleteStageForm action={deleteStage} hidden={{ locale, slug, stage_id: sel.id, order: String(selOrder) }} ar={locale === 'ar'} name={locale === 'ar' ? sel.name_ar : sel.name_en} label={selOrder === 2 ? (locale === 'ar' ? 'شيل المرحلة الثانية' : 'Remove second stage') : undefined} rooms={boardRooms.length || new Set((matches ?? []).map((m) => m.group_id)).size} matches={(matches ?? []).length} results={stageResultCount ?? 0} />
             </div>
           </div>
+        </Card>
+      )}
+
+      {!stages.some((x) => x.stage_order === 2) && (
+        <Card title={tr(locale, 'المرحلة الثانية', 'Second stage')}>
+          <p className="mb-3 text-xs text-[#a4a6aa]">
+            {tr(locale, 'البطولات الجديدة بتاخد مرحلة تانية (النهائي) فاضية من الأول، وتقدر تشيلها في أي وقت. البطولة دي مش عندها مرحلة تانية، ضيفها بزرار واحد.', 'New tournaments start with an empty second stage (the Final) and you can remove it any time. This one has no second stage yet, add it in one click.')}
+          </p>
+          <form action={createStage} className="flex flex-wrap items-center gap-2">
+            <Hidden values={{ locale, slug, tid, name_ar: 'النهائي', name_en: 'Final', qualify: '1' }} />
+            <Btn tone="primary">{tr(locale, 'إضافة المرحلة الثانية (النهائي)', 'Add second stage (Final)')}</Btn>
+          </form>
         </Card>
       )}
 
@@ -185,13 +221,13 @@ export default async function MatchesPage({
       )}
 
       {boardRooms.length > 0 && (
-        <Card title={tr(locale, 'توزيع اللاعبين على الغرف', 'Player rooms')}>
+        <Card title={tr(locale, 'توزيع اللاعبين على المجموعات', 'Players per group')}>
           <RoomBoard rooms={boardRooms} roomSize={t!.room_size as number} slug={slug} locale={locale} />
         </Card>
       )}
 
       <Card
-        title={tr(locale, 'الغرف والماتشات', 'Rooms and matches')}
+        title={tr(locale, 'المجموعات والماتشات', 'Groups and matches')}
         right={
           <form action={seedStage} className="flex flex-wrap items-center gap-2">
             <Hidden values={{ locale, slug, tid, order: String(selOrder) }} />
@@ -206,7 +242,7 @@ export default async function MatchesPage({
         }
       >
         <p className="text-xs text-[#a4a6aa]">
-          {tr(locale, `حجم الغرفة ${t!.room_size}. إعادة التوليد مسموحة طالما لا توجد نتائج.`, `Room size ${t!.room_size}. Re-seeding is allowed until results exist.`)}
+          {tr(locale, `حجم المجموعة ${t!.room_size}. إعادة التوليد مسموحة طالما لا توجد نتائج.`, `Group size ${t!.room_size}. Re-seeding is allowed until results exist.`)}
         </p>
       </Card>
 
@@ -214,66 +250,12 @@ export default async function MatchesPage({
         <p className="text-sm text-[#a4a6aa]">{tr(locale, 'لم يتم توليد ماتشات بعد.', 'No matches seeded yet.')}</p>
       )}
 
-      {(matches ?? []).map((m) => {
-        const mp = (parts ?? []).filter((p) => p.match_id === m.id);
-        const res = new Map((results ?? []).filter((r) => r.match_id === m.id).map((r) => [r.registration_id, r]));
-        const g = m.groups as unknown as { name: string } | { name: string }[] | null;
-        const gname = Array.isArray(g) ? g[0]?.name : g?.name;
-        const locked = m.status === 'completed';
-        return (
-          <Card
-            key={m.id}
-            title={`${gname ?? ''} • ${tr(locale, 'راوند', 'Round')} ${m.round_number}`}
-            right={<Pill on={m.status === 'completed'}>{label(locale, m.status)}</Pill>}
-          >
-            <form action={saveMatch}>
-              <Hidden values={{ locale, slug, match_id: m.id }} />
-              <div className="mb-4">
-                <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#a4a6aa]">
-                  <span>{tr(locale, 'اللاعبين في الغرفة', 'Players in room')} <span className="ltr-isolate text-[#f4f4ed]">{mp.length}</span></span>
-                  <span>{tr(locale, 'تم التسجيل', 'Scored')} <span className="ltr-isolate text-[#e5ed43]">{res.size}/{mp.length}</span></span>
-                </div>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(26px,1fr))] gap-1">
-                  {mp.map((p, i) => {
-                    const done = res.has(p.registration_id);
-                    return <span key={p.registration_id} className={`clip-chip flex h-7 items-center justify-center text-[10px] font-extrabold ${done ? 'bg-[#e5ed43] text-[#121408]' : 'border border-[#2b2d30] bg-[#0d0e10] text-[#6f7276]'}`}>{i + 1}</span>;
-                  })}
-                </div>
-              </div>
-              <div className="mb-2 grid grid-cols-[1fr_64px_64px_40px] sm:grid-cols-[1fr_90px_90px_70px] gap-2 text-[11px] font-bold text-[#6f7276]">
-                <span>{tr(locale, 'اللاعب', 'Player')}</span>
-                <span>{tr(locale, 'الترتيب', 'Rank')}</span>
-                <span>{tr(locale, 'كيلز', 'Kills')}</span>
-                <span>{tr(locale, 'نقاط', 'Pts')}</span>
-              </div>
-              <fieldset disabled={locked} className="space-y-2 border-0 p-0 disabled:opacity-70">
-                {mp.map((p) => {
-                  const r = res.get(p.registration_id);
-                  const reg = p.registrations as unknown as { ign_snapshot: string } | { ign_snapshot: string }[] | null;
-                  const ign = Array.isArray(reg) ? reg[0]?.ign_snapshot : reg?.ign_snapshot;
-                  return (
-                    <div key={p.registration_id} className="grid grid-cols-[1fr_64px_64px_40px] sm:grid-cols-[1fr_90px_90px_70px] items-center gap-2">
-                      <span className="truncate text-sm font-bold text-[#f4f4ed]">{ign}</span>
-                      <input name={`rank_${p.registration_id}`} type="number" min={1} defaultValue={r?.placement ?? ''} className={inputCls} />
-                      <input name={`kills_${p.registration_id}`} type="number" min={0} defaultValue={r?.kills ?? 0} className={inputCls} />
-                      <span className="text-sm text-[#e5ed43] ltr-isolate">{r ? Number(r.points_awarded) : '-'}</span>
-                    </div>
-                  );
-                })}
-              </fieldset>
-              {!locked && <div className="mt-4"><Btn tone="primary">{tr(locale, 'حفظ النتائج', 'Save results')}</Btn></div>}
-            </form>
-            {locked && (
-              <form action={reopenMatch} className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#2b2d30] pt-4">
-                <Hidden values={{ locale, slug, match_id: m.id }} />
-                <input name="reason" placeholder={tr(locale, 'سبب إعادة الفتح (اختياري)', 'Reason for reopening (optional)')} className={inputCls} />
-                <Btn>{tr(locale, 'إعادة فتح النتائج للتعديل', 'Reopen results')}</Btn>
-                <p className="w-full text-[11px] text-[#6f7276]">{tr(locale, 'بعد الحفظ تاني الترتيب والنتايج النهائية بيتحدثوا لوحدهم. النسخة القديمة بتفضل في السجل.', 'After you save again, standings and Final Results update automatically. The old version stays in history.')}</p>
-              </form>
-            )}
-          </Card>
-        );
-      })}
+      <Card title={tr(locale, 'جدول الماتشات', 'Match list')}>
+        <p className="mb-3 text-xs text-[#a4a6aa]">
+          {tr(locale, 'اختار المجموعة أو دوّر باسم اللاعب، وادخل الترتيب والكيلز في صف واحد.', 'Pick a group or search a player, then enter rank and kills in one row.')}
+        </p>
+        <MatchTable matches={tableMatches} locale={locale} slug={slug} />
+      </Card>
     </div>
   );
 }

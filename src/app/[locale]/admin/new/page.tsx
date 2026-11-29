@@ -52,7 +52,7 @@ export default async function NewTournamentPage({
               </select>
             </label>
             <label className="text-xs text-[#a4a6aa]">{tr(locale, 'أقصى عدد لاعبين (0 = مفتوح)', 'Capacity (0 = open)')}<input name="max_participants" type="number" min={0} defaultValue={64} className={inputCls} dir="ltr" /></label>
-            <label className="text-xs text-[#a4a6aa]">{tr(locale, 'لاعبين في الغرفة', 'Players per room')}<input name="room_size" type="number" min={2} defaultValue={25} className={inputCls} dir="ltr" /></label>
+            <label className="text-xs text-[#a4a6aa]">{tr(locale, 'لاعبين في المجموعة', 'Players per group')}<input name="room_size" type="number" min={2} defaultValue={25} className={inputCls} dir="ltr" /></label>
           </div>
         </Card>
         <Card title={tr(locale, 'المواعيد (توقيت القاهرة)', 'Dates (Cairo time)')}>

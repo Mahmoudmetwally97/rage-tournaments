@@ -25,7 +25,7 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
   }
 
   function remove(regId: string, groupId: string, ign: string) {
-    if (!window.confirm(ar ? `شيل "${ign}" من الغرفة وإلغاء التشيك إن؟ (غايب)` : `Remove "${ign}" from this room and undo check-in? (absent)`)) return;
+    if (!window.confirm(ar ? `شيل "${ign}" من المجموعة وإلغاء التشيك إن؟ (غايب)` : `Remove "${ign}" from this group and undo check-in? (absent)`)) return;
     setMsg(null);
     start(async () => {
       const err = await removeFromRoom(regId, groupId, slug);
@@ -42,7 +42,7 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
   return (
     <div className="space-y-3">
       <p className="text-xs text-[#a4a6aa]">
-        {ar ? 'اسحب اللاعب من غرفة لغرفة (أو استخدم القائمة). النقل ممنوع بعد وجود نتائج.' : 'Drag a player to another room (or use the menu). Moving is blocked once results exist.'}
+        {ar ? 'اسحب اللاعب من مجموعة لمجموعة (أو استخدم القائمة). النقل ممنوع بعد وجود نتائج.' : 'Drag a player to another group (or use the menu). Moving is blocked once results exist.'}
       </p>
       {msg && <div role="alert" className="border border-[#EF4444]/40 bg-[#EF4444]/15 p-3 text-xs font-bold text-[#FCA5A5]">{msg}</div>}
       <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${pending ? 'opacity-70' : ''}`}>

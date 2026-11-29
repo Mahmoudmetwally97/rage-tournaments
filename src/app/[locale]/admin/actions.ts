@@ -20,7 +20,7 @@ const ERR: Record<string, string> = {
   STAGE_DELETE_NEEDS_CONFIRM: 'المرحلة فيها نتائج، لازم تأكيد صريح / Stage has results, explicit confirmation needed',
   BAD_ADVANCE_RULE: 'نوع الترقية غير صحيح / Invalid advance mode',
   TOO_MANY_GROUPS: 'عدد المجموعات أكبر من اللاعبين / More groups than players',
-  GROUP_TOO_BIG: 'المجموعة أكبر من حجم الغرفة، زود عدد المجموعات / Group bigger than the room size, add more groups',
+  GROUP_TOO_BIG: 'المجموعة أكبر من الحجم المسموح، زود عدد المجموعات / Group bigger than the allowed size, add more groups',
   STAGE_NOT_FOUND: 'المرحلة مش موجودة / Stage not found',
   BAD_QUALIFY: 'عدد المتأهلين لازم 1 أو أكثر / Qualify count must be 1 or more',
   NAME_REQUIRED: 'الاسم مطلوب بالعربي والإنجليزي / Name required in both languages',
@@ -29,8 +29,8 @@ const ERR: Record<string, string> = {
   NOT_PARTICIPANT: 'لست مشاركاً / Not a participant',
   NO_PRIZE_FOR_RANK: 'مركزك بدون جائزة / No prize for your rank',
   CONTACT_REQUIRED: 'اكتب وسيلة التواصل / Add a payout contact',
-  ROOM_HAS_RESULTS: 'الغرفة فيها نتائج، مينفعش النقل / Room has results, cannot move',
-  ROOM_FULL: 'الغرفة مكتملة / Room is full',
+  ROOM_HAS_RESULTS: 'المجموعة فيها نتائج، مينفعش النقل / Group has results, cannot move',
+  ROOM_FULL: 'المجموعة مكتملة / Group is full',
   PLAYER_NOT_IN_STAGE: 'اللاعب مش في المرحلة دي / Player not in this stage',
   STAGE_NOT_FINISHED: 'لسه فيه ماتشات ناقصة نتائج / Some matches have no results yet',
   STAGE_NOT_SEEDED: 'المرحلة لم تتولد بعد / Stage not seeded',
@@ -178,6 +178,20 @@ export async function seedStage(f: FormData) {
   const { sb } = await client();
   const { error } = await sb.rpc('admin_seed_stage', { p_tournament_id: s(f, 'tid'), p_stage_order: Number(s(f, 'order') || 1), p_groups: s(f, 'auto') !== '1' && Number(s(f, 'groups')) > 0 ? Number(s(f, 'groups')) : null, p_mode: s(f, 'auto') !== '1' && s(f, 'mode') === 'random' ? 'random' : 'balanced' });
   await done(back(f, `/matches?stage=${s(f, 'order') || 1}`), error?.message ?? null);
+}
+
+/** Overview step: seed stage 1 from checked-in players, then publish the bracket. */
+export async function seedFirstStage(f: FormData) {
+  const { sb } = await client();
+  const tid = s(f, 'tid');
+  const seed = await sb.rpc('admin_seed_stage', { p_tournament_id: tid, p_stage_order: 1, p_groups: null, p_mode: 'balanced' });
+  if (seed.error) return done(back(f), seed.error.message);
+  if (s(f, 'publish') !== '0') {
+    const pub = await sb.rpc('admin_set_bracket_published', { p_tournament_id: tid, p_published: true });
+    if (pub.error) return done(back(f), pub.error.message);
+  }
+  revalidatePublic(f);
+  await done(back(f), null);
 }
 
 export async function saveMatch(f: FormData) {
@@ -534,6 +548,9 @@ export async function createTournament(f: FormData) {
   } else {
     const { error: e1 } = await sb.rpc('admin_create_stage', { p_tournament_id: tid, p_name_ar: 'المرحلة الأولى', p_name_en: 'Stage 1', p_qualify_count: 1 });
     if (e1) return rollback(e1.message);
+    // The Final exists from the start, empty, so the flow always has its second step (GB Arena style).
+    const { error: e1b } = await sb.rpc('admin_create_stage', { p_tournament_id: tid, p_name_ar: 'النهائي', p_name_en: 'Final', p_qualify_count: 1 });
+    if (e1b) return rollback(e1b.message);
     const { error: e2 } = await sb.rpc('admin_set_scoring', { p_tournament_id: tid, p_placement: { '1': 10, '2': 8, '3': 6, '4': 5, '5': 4, '6': 3, '7': 2, '8': 1 }, p_kill: 1, p_rounds: 1 });
     if (e2) return rollback(e2.message);
   }
