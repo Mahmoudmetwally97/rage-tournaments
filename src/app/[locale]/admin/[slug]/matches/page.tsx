@@ -60,7 +60,7 @@ export default async function MatchesPage({
               <span className="text-[11px] text-[#6f7276]">{tr(locale, 'الشكل بس: بيغيّر اسم النظام وقواعد الماتش، البطولة نفسها 1v1.', 'Label only: it changes the format name and the match rules shown, the bracket itself is still 1v1.')}</span>
             </form>
           )}
-          {isSolo && (
+          {(
             <form action={setBracketBestOf} className="mt-3 flex flex-wrap items-end gap-3 border-t border-[#2b2d30] pt-3">
               <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
               <label className="text-xs text-[#a4a6aa]">
