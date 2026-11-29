@@ -67,6 +67,8 @@ export function formatLabel(fmt: string, ar: boolean, variant?: string | null): 
   if (f === 'points') return ar ? 'نظام نقاط' : 'Points';
   if (f === 'single_elim') return sniper ? 'Sniper 1v1 — ' + (ar ? 'إقصاء مباشر' : 'Single elimination') : ar ? 'إقصاء مباشر' : 'Single elimination';
   if (f === 'double_elim') return sniper ? 'Sniper 1v1 — ' + (ar ? 'إقصاء مزدوج' : 'Double elimination') : ar ? 'إقصاء مزدوج' : 'Double elimination';
+  if (f === 'knockout') return ar ? 'إقصاء مباشر' : 'Single elimination';
+  if (f === 'groups') return ar ? 'مجموعات ثم إقصاء' : 'Groups + knockout';
   if (f.includes('knockout')) return ar ? 'مجموعات ثم إقصاء' : 'Groups + knockout';
   return fmt.toUpperCase();
 }

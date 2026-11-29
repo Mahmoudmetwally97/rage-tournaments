@@ -565,6 +565,12 @@ export async function createTournament(f: FormData) {
   } else if (isTeam) {
     const { error: e1 } = await sb.rpc('admin_make_team_stage', { p_tournament_id: tid });
     if (e1) return rollback(e1.message);
+    // The team stage starts as the old 'knockout' format, which the BO1/BO3 setting rejects. Make it a real single-elimination bracket now.
+    const { data: ts } = await sb.from('stages').select('id').eq('tournament_id', tid).eq('stage_order', 1).maybeSingle();
+    if (ts?.id) {
+      const { error: e1b } = await sb.rpc('admin_set_stage_format', { p_stage_id: ts.id, p_format: 'single_elim' });
+      if (e1b) return rollback(e1b.message);
+    }
   } else if (isDuel) {
     // a 1v1 tournament starts as a ready bracket stage, single or double elimination, standard or sniper
     const duelName = duelVariant === 'sniper' ? 'Sniper 1v1' : '1v1';
@@ -594,6 +600,11 @@ export async function createTournament(f: FormData) {
     }
   }
   revalidatePath(`/${locale}/admin`);
+  // the public page reads a cached list: refresh it so a new tournament does not 404 for the first visitors
+  for (const l of ['ar', 'en']) {
+    revalidatePath(`/${l}/tournaments/${slug}`);
+    revalidatePath(`/${l}/tournaments`);
+  }
   redirect(`/${locale}/admin/${slug}?ok=1`);
 }
 

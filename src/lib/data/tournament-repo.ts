@@ -82,7 +82,7 @@ function mapRow(row: TournamentRow, stages: StageRow[], registeredCount: number,
         ? 'ffa'
         : primaryFormat === 'points'
           ? 'points'
-          : primaryFormat === 'single_elim'
+          : primaryFormat === 'single_elim' || primaryFormat === 'knockout'
             ? 'single_elim'
             : primaryFormat === 'double_elim'
               ? 'double_elim'
