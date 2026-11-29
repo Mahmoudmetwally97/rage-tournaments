@@ -26,11 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function TournamentDetailPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ round?: string }>;
 }) {
   const { locale, slug } = await params;
+  const sp = await searchParams;
   if (!isValidLocale(locale)) notFound();
   const { item: tournament } = await getTournamentBySlug(slug);
   if (!tournament) notFound();
@@ -46,7 +49,7 @@ export default async function TournamentDetailPage({
       {bracket && (bracket.rounds.length > 0 || bracket.sides.final.length > 0 || bracket.sides.winners.length > 0) && (
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
           <h2 className="mb-3 text-lg font-extrabold text-[#f4f4ed]">{locale === 'ar' ? 'البراكت' : 'Bracket'}</h2>
-          <TeamBracket rounds={bracket.rounds} ar={locale === 'ar'} />
+          <TeamBracket rounds={bracket.rounds} sides={bracket.sides} ar={locale === 'ar'} base={`/${locale}/tournaments/${slug}`} selectedRound={Number(sp.round) || undefined} />
         </section>
       )}
     </>

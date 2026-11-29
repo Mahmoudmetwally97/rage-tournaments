@@ -77,7 +77,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
               {title}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold text-[#a4a6aa]">
-              <span className="ltr-isolate">{tournament.formatLabel}</span>
+              <span className="ltr-isolate">{tournament.formatRaw ? formatLabel(tournament.formatRaw, locale === 'ar') : tournament.formatLabel}</span>
               <span>•</span>
               <span>{formattedDate}</span>
               <span>•</span>
@@ -155,7 +155,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             </div>
             <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.format}</div>
-              <div className="mt-1 font-extrabold text-[#f4f4ed] ltr-isolate">{tournament.formatLabel}</div>
+              <div className="mt-1 font-extrabold text-[#f4f4ed]">{tournament.formatRaw ? formatLabel(tournament.formatRaw, locale === 'ar') : tournament.formatLabel}</div>
             </div>
             <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.slots}</div>
