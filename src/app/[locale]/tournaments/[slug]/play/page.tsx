@@ -218,6 +218,7 @@ export default async function PlayPage({
       )}
 
       {(!isTeam || duel) && (<Card title={tr(locale, 'الترتيب', 'Standings')}>
+        <p className="mb-2 text-[11px] text-[#6f7276]">{tr(locale, 'الترتيب = مجموع النقط والكيلز في كل المراحل.', 'Standing = total points and kills across all stages.')}</p>
         {(stand ?? []).length === 0 ? (
           <p className="text-sm text-[#a4a6aa]">{tr(locale, 'لا توجد نتائج بعد.', 'No results yet.')}</p>
         ) : (

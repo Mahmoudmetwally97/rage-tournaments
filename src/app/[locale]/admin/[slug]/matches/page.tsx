@@ -179,6 +179,33 @@ export default async function MatchesPage({
     supabase.from('match_results').select('match_id,registration_id,placement,kills,points_awarded').in('match_id', safe).eq('is_current', true)
   ]);
 
+  const isLastStage = !nextExists;
+  const ignOf = new Map<string, string>();
+  for (const pp of parts ?? []) {
+    const rg = pp.registrations as unknown as { ign_snapshot: string } | { ign_snapshot: string }[] | null;
+    ignOf.set(pp.registration_id, (Array.isArray(rg) ? rg[0]?.ign_snapshot : rg?.ign_snapshot) ?? '');
+  }
+  const totals = new Map<string, { pts: number; kills: number }>();
+  for (const r of results ?? []) {
+    const c = totals.get(r.registration_id) ?? { pts: 0, kills: 0 };
+    c.pts += Number(r.points_awarded ?? 0);
+    c.kills += Number(r.kills ?? 0);
+    totals.set(r.registration_id, c);
+  }
+  const rankedStage = [...totals.entries()].map(([id, v]) => ({ id, ign: ignOf.get(id) ?? '', ...v })).sort((a, b) => b.pts - a.pts || b.kills - a.kills);
+  const regGroup = new Map<string, string>((gps ?? []).map((g) => [g.registration_id as string, g.group_id as string]));
+  const advN = sel?.qualify_count ?? 1;
+  const advRule = sel?.advance_rule ?? 'top_n_overall';
+  let advPreview: typeof rankedStage | null = null;
+  if (advRule === 'top_n_overall') advPreview = rankedStage.slice(0, advN);
+  else if (advRule === 'top_n_per_group') {
+    const per = new Map<string, number>();
+    advPreview = rankedStage.filter((x) => { const g = regGroup.get(x.id) ?? ''; const k = per.get(g) ?? 0; per.set(g, k + 1); return k < advN; });
+  }
+  const scoredCount = (matches ?? []).filter((m) => m.status === 'completed').length;
+  const ar2 = locale === 'ar';
+  const nextName = (() => { const n = stages.find((x) => x.stage_order === selOrder + 1); return n ? (ar2 ? n.name_ar : n.name_en) : ''; })();
+
   const tableMatches: TableMatch[] = (matches ?? [])
     .map((m) => {
       const mp = (parts ?? []).filter((p) => p.match_id === m.id);
@@ -226,6 +253,58 @@ export default async function MatchesPage({
         </form>
       </Card>
 
+      {sel && (
+        <Card title={tr(locale, `خطوات المرحلة ${selOrder}: ${ar2 ? sel.name_ar : sel.name_en}`, `Stage ${selOrder} steps: ${ar2 ? sel.name_ar : sel.name_en}`)}>
+          <ol className="space-y-3 text-sm text-[#f4f4ed]" data-testid="stage-flow">
+            <li className="flex gap-3">
+              <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center text-xs font-black ${allDone ? 'bg-[#e5ed43] text-[#121408]' : 'bg-[#2b2d30] text-[#a4a6aa]'}`}>{allDone ? '✓' : '1'}</span>
+              <div>
+                <p className="font-extrabold">{tr(locale, 'سجّل نتايج الماتشات', 'Enter the match results')}</p>
+                <p className="text-xs text-[#a4a6aa]">{tr(locale, `${scoredCount} من ${(matches ?? []).length} ماتش اتسجل.`, `${scoredCount} of ${(matches ?? []).length} matches scored.`)}</p>
+              </div>
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-[#2b2d30] text-xs font-black text-[#a4a6aa]">2</span>
+              <div>
+                <p className="font-extrabold">{tr(locale, 'النقط بتتحسب لوحدها', 'Points are added automatically')}</p>
+                <p className="text-xs text-[#a4a6aa]">{tr(locale, 'من جدول النقط (نقط المركز + نقط الكيلز). مش بتضيف نقط بإيدك.', 'From the points table (placement points + kill points). You do not add points by hand.')}</p>
+                {stages.length > 1 && <p className="mt-1 text-xs font-bold text-[#e5ed43]">{tr(locale, 'مهم: الترتيب النهائي = مجموع نقط وكيلز كل المراحل (المرحلة الأولى + التانية).', 'Important: the final standing = total points and kills of all stages (stage 1 + stage 2).')}</p>}
+              </div>
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-[#2b2d30] text-xs font-black text-[#a4a6aa]">3</span>
+              <div className="min-w-0">
+                {isLastStage ? (
+                  <>
+                    <p className="font-extrabold">{tr(locale, 'دي آخر مرحلة', 'This is the last stage')}</p>
+                    <p className="text-xs text-[#a4a6aa]">{tr(locale, 'مفيش ترقية بعدها. بعد ما تخلص النتايج الترتيب النهائي بيظهر في صفحة البطولة.', 'Nothing to advance after it. Once results are in, the final standing shows on the tournament page.')}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-extrabold">{tr(locale, `اختار مين يتأهل لـ ${nextName}`, `Choose who advances to ${nextName}`)}</p>
+                    <p className="text-xs text-[#a4a6aa]">
+                      {advRule === 'top_n_per_group'
+                        ? tr(locale, `أفضل ${advN} من كل مجموعة (حسب نقط المرحلة دي).`, `Top ${advN} of each group (by this stage's points).`)
+                        : advRule === 'top_n_total'
+                          ? tr(locale, `إجمالي ${advN} لاعب، بتتحدد وقت الترقية.`, `${advN} players in total, decided when you advance.`)
+                          : tr(locale, `أفضل ${advN} في المرحلة كلها (حسب نقط المرحلة دي).`, `Top ${advN} overall (by this stage's points).`)}
+                    </p>
+                    {allDone && advPreview && advPreview.length > 0 && (
+                      <ul className="mt-2 flex flex-wrap gap-2" data-testid="advance-preview">
+                        {advPreview.map((x, i) => (
+                          <li key={x.id} className="border border-[#e5ed43]/50 bg-[#12140a] px-2 py-1 text-xs"><span className="text-[#e5ed43]">{i + 1}.</span> {x.ign} <span className="text-[#a4a6aa]">· {x.pts} {tr(locale, 'نقطة', 'pts')} · {x.kills} {tr(locale, 'كيل', 'kills')}</span></li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-1 text-[11px] text-[#6f7276]">{!allDone ? tr(locale, 'لازم كل الماتشات تتسجل الأول.', 'Score all matches first.') : tr(locale, 'دي معاينة. الترقية بتتأكد من الزرار تحت (ترقية وتوليد الغرف).', 'This is a preview. You confirm with the button below (Advance and seed rooms).')}</p>
+                  </>
+                )}
+              </div>
+            </li>
+          </ol>
+        </Card>
+      )}
+
       <Card title={tr(locale, 'المراحل والبراكت', 'Stages and bracket')}>
         {stages.length > 0 && <StageBracket stages={bracket} selected={selOrder} base={`/${locale}/admin/${slug}/matches`} ar={locale === 'ar'} statusLabel={(x) => label(locale, x)} />}
         <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -268,14 +347,24 @@ export default async function MatchesPage({
               <Hidden values={{ locale, slug, stage_id: sel.id, order: String(selOrder) }} />
               <input name="name_ar" required defaultValue={sel.name_ar} placeholder={tr(locale, 'الاسم بالعربي', 'Arabic name')} className={inputCls} />
               <input name="name_en" required defaultValue={sel.name_en} placeholder={tr(locale, 'الاسم بالإنجليزي', 'English name')} className={inputCls} />
-              <label className="block text-[11px] font-bold text-[#a4a6aa]">{tr(locale, 'عدد المتأهلين للمرحلة التالية', 'Players who advance')}</label>
-              <input name="qualify" type="number" min={1} defaultValue={sel.qualify_count ?? 1} className={inputCls} />
-              <label className="block text-[11px] font-bold text-[#a4a6aa]">{tr(locale, 'طريقة الترقية', 'Advance mode')}</label>
-              <select name="advance_rule" defaultValue={sel.advance_rule ?? 'top_n_overall'} className={inputCls} aria-label="Advance mode">
-                <option value="top_n_overall">{tr(locale, 'أفضل N في المرحلة كلها', 'Top N overall (all rooms together)')}</option>
-                <option value="top_n_per_group">{tr(locale, 'أفضل N من كل مجموعة', 'Top N per group')}</option>
-                <option value="top_n_total">{tr(locale, 'إجمالي N متأهل موزعين على المجموعات (والباقي أحسن النتائج)', 'Total N across groups (rest filled by best overall)')}</option>
-              </select>
+              {isLastStage ? (
+                <>
+                  <input type="hidden" name="qualify" value={sel.qualify_count ?? 1} />
+                  <input type="hidden" name="advance_rule" value={sel.advance_rule ?? 'top_n_overall'} />
+                  <p className="text-[11px] text-[#6f7276]">{tr(locale, 'دي آخر مرحلة، فمفيش إعدادات تأهل.', 'This is the last stage, so there are no qualify settings.')}</p>
+                </>
+              ) : (
+                <>
+                  <label className="block text-[11px] font-bold text-[#a4a6aa]">{tr(locale, 'عدد المتأهلين للمرحلة التالية', 'Players who advance')}</label>
+                  <input name="qualify" type="number" min={1} defaultValue={sel.qualify_count ?? 1} className={inputCls} />
+                  <label className="block text-[11px] font-bold text-[#a4a6aa]">{tr(locale, 'طريقة الترقية', 'Advance mode')}</label>
+                  <select name="advance_rule" defaultValue={sel.advance_rule ?? 'top_n_overall'} className={inputCls} aria-label="Advance mode">
+                    <option value="top_n_overall">{tr(locale, 'أفضل N في المرحلة كلها', 'Top N overall (all rooms together)')}</option>
+                    <option value="top_n_per_group">{tr(locale, 'أفضل N من كل مجموعة', 'Top N per group')}</option>
+                    <option value="top_n_total">{tr(locale, 'إجمالي N متأهل موزعين على المجموعات (والباقي أحسن النتائج)', 'Total N across groups (rest filled by best overall)')}</option>
+                  </select>
+                </>
+              )}
               <Btn tone="primary">{tr(locale, 'حفظ التعديل', 'Save changes')}</Btn>
             </form>
             <div className="space-y-2">
