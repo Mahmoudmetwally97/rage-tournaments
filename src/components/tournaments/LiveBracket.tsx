@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 /** Group names are stored as typed ("Group A" or "المجموعة A"). Show them in the page language. */
 function groupLabel(name: string, ar: boolean): string {
   const m = name.trim().match(/^(?:group|المجموعة)\s*([A-Za-z0-9]+)$/i);
-  return m ? `${ar ? 'المجموعة' : 'Group'} ${m[1].toUpperCase()}` : name;
+  return m && m[1] ? `${ar ? "المجموعة" : "Group"} ${m[1].toUpperCase()}` : name;
 }
 type P = { name: string; points: number; kills: number; scored: boolean; qualified: boolean };
 type G = { name: string; order: number; status: string; players: P[] };
