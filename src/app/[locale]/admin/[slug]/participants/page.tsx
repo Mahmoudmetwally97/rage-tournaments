@@ -2,7 +2,7 @@ import { label } from '@/lib/labels';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill } from '@/components/admin/ui';
 import { TeamLogo } from '@/components/tournaments/TeamLogo';
-import { setRegStatus, setPublicName } from '../../actions';
+import { setRegStatus, setPublicName, acceptAllPending } from '../../actions';
 
 const ACTIONS: Record<string, [string, string, string, 'default' | 'primary' | 'danger'][]> = {
   pending: [['confirmed', 'قبول', 'Accept', 'primary'], ['rejected', 'رفض', 'Reject', 'danger']],
@@ -30,6 +30,12 @@ export default async function Participants({
     .order('created_at');
   const tids = Array.from(new Set((regs ?? []).map((r) => r.team_id as string | null).filter(Boolean))) as string[];
   const { data: tms } = tids.length ? await supabase.from('teams').select('id,tag,logo_url').in('id', tids) : { data: [] as { id: string; tag: string; logo_url: string | null }[] };
+  const regIds = (regs ?? []).filter((r) => r.team_id).map((r) => r.id as string);
+  const { data: rosterRows } = regIds.length ? await supabase.from('registration_roster_members').select('registration_id,user_id,roster_role').in('registration_id', regIds) : { data: [] as { registration_id: string; user_id: string; roster_role: string }[] };
+  const uids = Array.from(new Set((rosterRows ?? []).map((x) => x.user_id as string)));
+  const { data: profs } = uids.length ? await supabase.from('player_profiles').select('id,username,display_name').in('id', uids) : { data: [] as { id: string; username: string; display_name: string | null }[] };
+  const nameOf = new Map((profs ?? []).map((p) => [p.id as string, (p.display_name as string | null) || (p.username as string)]));
+  const pendingCount = (regs ?? []).filter((r) => r.status === 'pending').length;
   const filter = sp.f ?? 'all';
   const rows = (regs ?? []).filter((r) => filter === 'all' || r.status === filter);
   const stat = (st: string) => (regs ?? []).filter((r) => r.status === st).length;
@@ -45,6 +51,13 @@ export default async function Participants({
             </a>
           ))}
         </div>
+        {pendingCount > 0 && (
+          <form action={acceptAllPending} className="mb-4 flex flex-wrap items-center gap-3 border border-[#e5ed43]/30 bg-[#12140a] p-3">
+            <Hidden values={{ locale, slug, tid: t!.id as string }} />
+            <Btn tone="primary">{tr(locale, `قبول كل المعلّقين (${pendingCount})`, `Accept all pending (${pendingCount})`)}</Btn>
+            <span className="text-xs text-[#a4a6aa]">{tr(locale, 'لو في تيمات في قائمة الانتظار هتفضل زي ما هي.', 'Waitlisted entries stay as they are.')}</span>
+          </form>
+        )}
         {rows.length === 0 ? (
           <p className="text-sm text-[#a4a6aa]">{tr(locale, 'لا يوجد لاعبين بعد.', 'No participants yet.')}</p>
         ) : (
@@ -58,7 +71,22 @@ export default async function Participants({
                     {r.hidden_public && <span className="ms-2 border border-[#FF8C4D]/50 bg-[#FF8C4D]/10 px-2 py-0.5 text-[10px] font-extrabold text-[#FF8C4D]">{tr(locale, 'مخفي عن الجمهور', 'HIDDEN PUBLICLY')}</span>}
                     {!r.hidden_public && r.display_override && <span className="ms-2 border border-[#e5ed43]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#e5ed43]">{tr(locale, 'يظهر للجمهور باسم', 'SHOWN PUBLICLY AS')}: {r.display_override}</span>}
                   </p>
-                  <p className="text-xs text-[#6f7276] ltr-isolate">{r.registration_code}{r.contact_email ? ` · ${r.contact_email}` : ''}</p>
+                  {!r.team_id && <p className="text-xs text-[#6f7276] ltr-isolate">{r.registration_code}{r.contact_email ? ` · ${r.contact_email}` : ''}</p>}
+                  {r.team_id && (() => {
+                    const mem = (rosterRows ?? []).filter((x) => x.registration_id === r.id);
+                    const order: Record<string, number> = { leader: 0, starter: 1, sub: 2 };
+                    mem.sort((a, b) => (order[a.roster_role as string] ?? 3) - (order[b.roster_role as string] ?? 3));
+                    return (
+                      <details className="mt-1 text-xs text-[#a4a6aa]">
+                        <summary className="cursor-pointer select-none font-bold hover:text-[#f4f4ed]">{tr(locale, `التشكيلة (${mem.length} لاعب)`, `Roster (${mem.length} players)`)}</summary>
+                        <ul className="mt-1 space-y-0.5">
+                          {mem.map((m) => (
+                            <li key={m.user_id as string} className="ltr-isolate"><span className="text-[#f4f4ed]">{nameOf.get(m.user_id as string) ?? '—'}</span> <span className="text-[#6f7276]">{m.roster_role === 'leader' ? tr(locale, 'قائد', 'Captain') : m.roster_role === 'sub' ? tr(locale, 'بديل', 'Sub') : tr(locale, 'أساسي', 'Starter')}</span></li>
+                          ))}
+                        </ul>
+                      </details>
+                    );
+                  })()}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

@@ -170,6 +170,18 @@ export async function setRegStatus(f: FormData) {
   await done(back(f, '/participants'), error?.message ?? null);
 }
 
+/** Accept every pending (and waitlisted) registration in one click. Stops at the first error. */
+export async function acceptAllPending(f: FormData) {
+  const { sb } = await client();
+  const { data: regs, error: e0 } = await sb.from('registrations').select('id').eq('tournament_id', s(f, 'tid')).in('status', ['pending']);
+  if (e0) return done(back(f, '/participants'), e0.message);
+  for (const r of regs ?? []) {
+    const { error } = await sb.rpc('admin_set_registration_status', { p_registration_id: r.id, p_status: 'confirmed' });
+    if (error) return done(back(f, '/participants'), error.message);
+  }
+  await done(back(f, '/participants'), null);
+}
+
 export async function setTournamentStatus(f: FormData) {
   const { sb } = await client();
   const { error } = await sb.rpc('admin_set_tournament_status', {
