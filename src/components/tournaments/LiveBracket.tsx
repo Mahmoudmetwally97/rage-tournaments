@@ -1,6 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 
+/** Group names are stored as typed ("Group A" or "المجموعة A"). Show them in the page language. */
+function groupLabel(name: string, ar: boolean): string {
+  const m = name.trim().match(/^(?:group|المجموعة)\s*([A-Za-z0-9]+)$/i);
+  return m ? `${ar ? 'المجموعة' : 'Group'} ${m[1].toUpperCase()}` : name;
+}
 type P = { name: string; points: number; kills: number; scored: boolean; qualified: boolean };
 type G = { name: string; order: number; status: string; players: P[] };
 type S = { order: number; name_ar: string; name_en: string; status: string; rule: string; qualify: number; groups: G[] };
@@ -59,7 +64,7 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
                 {s.groups.map((g) => (
                   <div key={g.name} className="clip-card border border-[#2b2d30] bg-[#101113] p-3">
                     <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-[#f4f4ed]">
-                      <span>{g.name}</span>
+                      <span>{groupLabel(g.name, ar)}</span>
                       <span className={`text-[10px] ${g.status === 'live' ? 'text-[#34d399]' : g.status === 'completed' ? 'text-[#e5ed43]' : 'text-[#6f7276]'}`}>{g.status === 'live' ? (ar ? 'مباشر' : 'LIVE') : g.status === 'completed' ? (ar ? 'انتهت' : 'DONE') : (ar ? 'لم تبدأ' : 'PENDING')}</span>
                     </div>
                     <ul className="space-y-1">
