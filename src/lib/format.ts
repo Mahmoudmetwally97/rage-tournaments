@@ -60,12 +60,13 @@ export function ctaHref(status: string, locale: string, slug: string): string {
   return `/${locale}/tournaments/${slug}/play`;
 }
 
-export function formatLabel(fmt: string, ar: boolean): string {
+export function formatLabel(fmt: string, ar: boolean, variant?: string | null): string {
   const f = fmt.toLowerCase();
+  const sniper = variant === 'sniper';
   if (f === 'ffa') return ar ? 'FFA: كل لاعب لنفسه' : 'FFA (free for all)';
   if (f === 'points') return ar ? 'نظام نقاط' : 'Points';
-  if (f === 'single_elim') return ar ? 'إقصاء مباشر' : 'Single elimination';
-  if (f === 'double_elim') return ar ? 'إقصاء مزدوج' : 'Double elimination';
+  if (f === 'single_elim') return sniper ? 'Sniper 1v1 — ' + (ar ? 'إقصاء مباشر' : 'Single elimination') : ar ? 'إقصاء مباشر' : 'Single elimination';
+  if (f === 'double_elim') return sniper ? 'Sniper 1v1 — ' + (ar ? 'إقصاء مزدوج' : 'Double elimination') : ar ? 'إقصاء مزدوج' : 'Double elimination';
   if (f.includes('knockout')) return ar ? 'مجموعات ثم إقصاء' : 'Groups + knockout';
   return fmt.toUpperCase();
 }
@@ -108,4 +109,10 @@ export function primaryAction(status: string, locale: string, slug: string): Pri
     default:
       return { label: ar ? 'التفاصيل' : 'View details', href: `/${locale}/tournaments/${slug}` };
   }
+}
+
+/** Title for a 1v1 bracket card: single or double, standard or sniper. */
+export function duelLabel(format: string | null | undefined, variant: string | null | undefined, ar: boolean): string {
+  const base = format === 'double_elim' ? (ar ? 'إقصاء مزدوج' : 'Double elimination') : (ar ? 'إقصاء مباشر' : 'Single elimination');
+  return variant === 'sniper' ? `Sniper 1v1 — ${base}` : `1v1 — ${base}`;
 }

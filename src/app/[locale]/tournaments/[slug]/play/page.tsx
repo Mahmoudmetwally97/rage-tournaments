@@ -66,7 +66,8 @@ export default async function PlayPage({
     const { data: iss } = await supabase.from('tournament_issues').select('id,subject,status,staff_reply').eq('tournament_id', tid).eq('user_id', user.id);
     myIssues = iss ?? [];
   }
-  const bracket = isTeam ? await loadBracket(supabase, tid) : null;
+  const bracket = await loadBracket(supabase, tid);
+  const duel = bracket.format === 'single_elim' || bracket.format === 'double_elim';
   const isCaptain = isTeam && !!user && !!mine && myTeams.some((x) => mine!.ign_snapshot === `${x.tag} ${x.name}`);
   const myRank = mine ? (stand ?? []).find((r) => r.registration_id === mine!.id)?.rank : undefined;
   const finished = t.status === 'completed' || t.status === 'archived';
@@ -203,13 +204,13 @@ export default async function PlayPage({
         </div>
       </Card>
 
-      {isTeam && bracket && (
+      {(isTeam || duel) && bracket && (bracket.rounds.length > 0 || bracket.sides.winners.length > 0 || bracket.sides.final.length > 0) && (
         <Card title={tr(locale, 'البراكت', 'Bracket')}>
           <TeamBracket rounds={bracket.rounds} sides={bracket.sides} ar={locale === 'ar'} />
         </Card>
       )}
 
-      {!isTeam && (<Card title={tr(locale, 'الترتيب', 'Standings')}>
+      {(!isTeam || duel) && (<Card title={tr(locale, 'الترتيب', 'Standings')}>
         {(stand ?? []).length === 0 ? (
           <p className="text-sm text-[#a4a6aa]">{tr(locale, 'لا توجد نتائج بعد.', 'No results yet.')}</p>
         ) : (

@@ -40,12 +40,13 @@ export default async function TournamentDetailPage({
 
   const sb = await getSupabaseServerClient();
   const { data: trow } = sb ? await sb.from('tournaments').select('id,competition_type').eq('slug', slug).maybeSingle() : { data: null };
-  const bracket = sb && trow?.competition_type === 'team' ? await loadBracket(sb, trow.id as string) : null;
+  const bracket = sb && trow ? await loadBracket(sb, trow.id as string) : null;
+  const hasBracket = Boolean(bracket && (bracket.rounds.length > 0 || bracket.sides.final.length > 0 || bracket.sides.winners.length > 0));
 
   return (
     <>
       <TournamentDetailClient tournament={tournament} locale={locale} dict={dictionaries[locale]} />
-      {trow?.competition_type !== 'team' && <LiveBracket slug={slug} ar={locale === 'ar'} />}
+      {trow?.competition_type !== 'team' && !hasBracket && <LiveBracket slug={slug} ar={locale === 'ar'} />}
       {bracket && (bracket.rounds.length > 0 || bracket.sides.final.length > 0 || bracket.sides.winners.length > 0) && (
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
           <h2 className="mb-3 text-lg font-extrabold text-[#f4f4ed]">{locale === 'ar' ? 'البراكت' : 'Bracket'}</h2>

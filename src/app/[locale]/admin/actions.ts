@@ -399,12 +399,23 @@ export async function playerIssue(f: FormData) {
 
 export async function createStage(f: FormData) {
   const { sb } = await client();
+  const format = s(f, 'format') || 'ffa';
+  const variant = s(f, 'variant') === 'sniper' ? 'sniper' : 'standard';
   const { error } = await sb.rpc('admin_create_stage', {
     p_tournament_id: s(f, 'tid'),
     p_name_ar: s(f, 'name_ar'),
     p_name_en: s(f, 'name_en'),
-    p_qualify_count: Number(s(f, 'qualify') || 1)
+    p_qualify_count: Number(s(f, 'qualify') || 1),
+    p_format: format,
+    p_variant: variant
   });
+  await done(back(f, '/matches'), error?.message ?? null);
+}
+
+/** Switch a 1v1 bracket between the standard and the sniper variant. */
+export async function setStageVariant(f: FormData) {
+  const { sb } = await client();
+  const { error } = await sb.rpc('admin_set_stage_variant', { p_stage_id: s(f, 'stage_id'), p_variant: s(f, 'variant') });
   await done(back(f, '/matches'), error?.message ?? null);
 }
 
@@ -610,11 +621,15 @@ export async function playerRegisterTeam(f: FormData) {
 export async function seedBracket(f: FormData) {
   const { sb } = await client();
   const tid = s(f, 'tid');
-  const { data: st } = await sb.from('stages').select('id,format').eq('tournament_id', tid).eq('participant_mode', 'team').order('stage_order').limit(1).maybeSingle();
+  const stageId = s(f, 'stage_id');
+  const { data: st } = stageId
+    ? await sb.from('stages').select('id,format,stage_order').eq('id', stageId).maybeSingle()
+    : await sb.from('stages').select('id,format,stage_order').eq('tournament_id', tid).in('format', ['single_elim', 'double_elim']).order('stage_order').limit(1).maybeSingle();
   const isDouble = (st?.format as string | undefined) === 'double_elim';
+  const order = Number(st?.stage_order ?? 1);
   const { error } = isDouble
-    ? await sb.rpc('admin_seed_double_elim', { p_tournament_id: tid, p_stage_order: 1 })
-    : await sb.rpc('admin_seed_bracket', { p_tournament_id: tid, p_stage_order: 1 });
+    ? await sb.rpc('admin_seed_double_elim', { p_tournament_id: tid, p_stage_order: order })
+    : await sb.rpc('admin_seed_bracket', { p_tournament_id: tid, p_stage_order: order });
   await done(back(f, '/matches'), error?.message ?? null);
 }
 

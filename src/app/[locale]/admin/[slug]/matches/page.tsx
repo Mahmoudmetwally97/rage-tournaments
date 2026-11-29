@@ -1,7 +1,8 @@
 import { label } from '@/lib/labels';
+import { duelLabel } from '@/lib/format';
 import { requireOrganizer, tr } from '@/lib/admin';
 import { Btn, Card, Flash, Hidden, Pill, inputCls } from '@/components/admin/ui';
-import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, saveTeamMatchDe, setStageFormat, updateStage, deleteStage, setBracketPublished } from '../../actions';
+import { seedStage, createStage, advanceStage, seedBracket, saveTeamMatch, saveTeamMatchDe, setStageFormat, setStageVariant, updateStage, deleteStage, setBracketPublished } from '../../actions';
 import { LiveBracket } from '@/components/tournaments/LiveBracket';
 import { DeleteStageForm } from '@/components/admin/DeleteStageForm';
 import { loadBracket } from '@/lib/bracket';
@@ -22,14 +23,18 @@ export default async function MatchesPage({
   const { locale, supabase, tournament: t } = await requireOrganizer(l, slug);
   const tid = t!.id as string;
 
-  if (t!.competition_type === 'team') {
-    const { rounds, sides, stageId, format } = await loadBracket(supabase, tid);
+  const br = await loadBracket(supabase, tid);
+  const isBracketStage = br.format === 'single_elim' || br.format === 'double_elim';
+  if (t!.competition_type === 'team' || isBracketStage) {
+    const { rounds, sides, stageId, format, variant, mode } = br;
     const ar = locale === 'ar';
     const isDouble = format === 'double_elim';
+    const isSolo = mode !== 'team';
+    const whoPlural = isSolo ? (ar ? 'لاعبين' : 'players') : (ar ? 'تيمات' : 'teams');
     return (
       <div className="space-y-4">
         <Flash ok={sp.ok} err={sp.err} />
-        <Card title={tr(locale, 'نظام المرحلة', 'Stage format')}>
+        <Card title={isSolo ? duelLabel(format, variant, ar) : tr(locale, 'نظام المرحلة', 'Stage format')}>
           <form action={setStageFormat} className="flex flex-wrap items-end gap-2">
             <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
             <label className="text-xs text-[#a4a6aa]">
@@ -44,17 +49,28 @@ export default async function MatchesPage({
           <p className="mt-2 text-xs text-[#6f7276]">
             {tr(locale, 'تغيير النظام بيمسح ماتشات المرحلة عشان تولّدها من جديد، وممنوع بعد وجود نتائج.', "Changing the format clears this stage's matches so you can seed again; blocked once results exist.")}
           </p>
+          {isSolo && (
+            <form action={setStageVariant} className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#2b2d30] pt-3">
+              <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
+              <label className="flex items-center gap-2 text-xs font-bold text-[#a4a6aa]">
+                <input type="checkbox" name="variant" value="sniper" defaultChecked={variant === 'sniper'} className="h-4 w-4 accent-[#e5ed43]" data-testid="stage-sniper" />
+                {tr(locale, 'Sniper 1v1 (سنابر بس)', 'Sniper 1v1 (snipers only)')}
+              </label>
+              <Btn>{tr(locale, 'حفظ النوع', 'Save variant')}</Btn>
+              <span className="text-[11px] text-[#6f7276]">{tr(locale, 'الشكل بس: بيغيّر اسم النظام وقواعد الماتش، البطولة نفسها 1v1.', 'Label only: it changes the format name and the match rules shown, the bracket itself is still 1v1.')}</span>
+            </form>
+          )}
         </Card>
 
         <Card
           title={isDouble ? tr(locale, 'إقصاء مزدوج', 'Double elimination') : tr(locale, 'إقصاء مباشر', 'Single elimination')}
           right={
             <form action={seedBracket}>
-              <Hidden values={{ locale, slug, tid }} />
+              <Hidden values={{ locale, slug, tid, stage_id: stageId ?? '' }} />
               <Btn tone="primary">
                 {isDouble
                   ? tr(locale, 'توليد مسار الفائزين والخاسرين', 'Generate winners and losers brackets')
-                  : tr(locale, 'توليد البراكت من التيمات اللي عملت تشيك إن', 'Generate bracket from checked-in teams')}
+                  : tr(locale, `توليد البراكت من ${whoPlural} اللي عملوا تشيك إن`, `Generate bracket from checked-in ${whoPlural}`)}
               </Btn>
             </form>
           }
@@ -161,6 +177,27 @@ export default async function MatchesPage({
   return (
     <div className="space-y-4">
       <Flash ok={sp.ok} err={sp.err} />
+      <Card title={tr(locale, 'نظام 1v1 (فردي)', '1v1 system')}>
+        <p className="mb-3 text-xs text-[#a4a6aa]">
+          {tr(locale, 'ماتشات فردية لاعب ضد لاعب: إقصاء مباشر أو إقصاء مزدوج (كل لاعب بياخد فرصة تانية)، وتقدر تخليه Sniper. أول ما تنشئها الصفحة دي بتتحول لشاشة البراكت.', 'Head-to-head matches: single or double elimination (every player gets a second chance in double), and you can make it Sniper. Once created, this page switches to the bracket screen.')}
+        </p>
+        <form action={createStage} className="flex flex-wrap items-end gap-3">
+          <Hidden values={{ locale, slug, tid, name_ar: '1v1', name_en: '1v1', qualify: '1' }} />
+          <label className="text-xs text-[#a4a6aa]">
+            {tr(locale, 'النظام', 'Format')}
+            <select name="format" defaultValue="single_elim" className={inputCls} data-testid="duel-format">
+              <option value="single_elim">{tr(locale, 'إقصاء مباشر (Single elimination)', 'Single elimination')}</option>
+              <option value="double_elim">{tr(locale, 'إقصاء مزدوج (Double elimination)', 'Double elimination')}</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 pb-2 text-xs font-bold text-[#a4a6aa]">
+            <input type="checkbox" name="variant" value="sniper" className="h-4 w-4 accent-[#e5ed43]" data-testid="duel-sniper" />
+            {tr(locale, 'Sniper 1v1', 'Sniper 1v1')}
+          </label>
+          <Btn tone="primary">{tr(locale, 'إنشاء مرحلة 1v1', 'Create 1v1 stage')}</Btn>
+        </form>
+      </Card>
+
       <Card title={tr(locale, 'المراحل والبراكت', 'Stages and bracket')}>
         {stages.length > 0 && <StageBracket stages={bracket} selected={selOrder} base={`/${locale}/admin/${slug}/matches`} ar={locale === 'ar'} statusLabel={(x) => label(locale, x)} />}
         <div className="mt-4 grid gap-4 md:grid-cols-2">

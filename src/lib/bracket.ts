@@ -9,12 +9,15 @@ export interface BMatch {
 
 export type BSides = { winners: BMatch[][]; losers: BMatch[][]; final: BMatch[] };
 
-export async function loadBracket(sb: SupabaseClient, tournamentId: string): Promise<{ rounds: BMatch[][]; sides: BSides; stageId: string | null; format: string | null }> {
+export async function loadBracket(sb: SupabaseClient, tournamentId: string): Promise<{ rounds: BMatch[][]; sides: BSides; stageId: string | null; format: string | null; variant: string | null; mode: string | null }> {
   const empty: BSides = { winners: [], losers: [], final: [] };
-  const { data: st } = await sb.from('stages').select('id,format').eq('tournament_id', tournamentId).eq('participant_mode', 'team').order('stage_order').limit(1);
-  const stageId = st?.[0]?.id as string | undefined;
-  const format = (st?.[0]?.format as string | undefined) ?? null;
-  if (!stageId) return { rounds: [], sides: empty, stageId: null, format };
+  const { data: stages } = await sb.from('stages').select('id,format,stage_variant,participant_mode').eq('tournament_id', tournamentId).order('stage_order');
+  const pick = (stages ?? []).find((x) => x.format === 'single_elim' || x.format === 'double_elim') ?? (stages ?? [])[0];
+  const stageId = pick?.id as string | undefined;
+  const format = (pick?.format as string | undefined) ?? null;
+  const variant = (pick?.stage_variant as string | undefined) ?? null;
+  const mode = (pick?.participant_mode as string | undefined) ?? null;
+  if (!stageId) return { rounds: [], sides: empty, stageId: null, format, variant, mode };
   const { data: ms } = await sb.from('matches').select('id,round_number,match_number,status,score_a,score_b,winner_registration_id,next_match_id,bracket,is_reset').eq('stage_id', stageId).order('round_number').order('match_number');
   const ids = (ms ?? []).map((m) => m.id);
   const { data: ps } = ids.length
@@ -49,5 +52,5 @@ export async function loadBracket(sb: SupabaseClient, tournamentId: string): Pro
     else (rounds[m.round_number - 1] ??= []).push(bm);
   }
   const compact = (g: BMatch[][]) => g.filter(Boolean);
-  return { rounds, sides: { winners: compact(sides.winners), losers: compact(sides.losers), final: sides.final }, stageId, format };
+  return { rounds, sides: { winners: compact(sides.winners), losers: compact(sides.losers), final: sides.final }, stageId, format, variant, mode };
 }
