@@ -32,7 +32,7 @@ export default async function AdminOverview({
   const [{ data: regs }, { data: pools }, { data: rule }, { data: matches }, { data: stages }] = await Promise.all([
     supabase.from('registrations').select('status').eq('tournament_id', tid),
     supabase.from('prize_pools').select('id').eq('tournament_id', tid),
-    supabase.from('tournament_scoring_rules').select('placement_points').eq('tournament_id', tid).eq('is_active', true).maybeSingle(),
+    supabase.from('tournament_scoring_rules').select('placement_points,is_default').eq('tournament_id', tid).eq('is_active', true).maybeSingle(),
     supabase.from('matches').select('status,stage_id'),
     supabase.from('stages').select('id').eq('tournament_id', tid)
   ]);
@@ -44,7 +44,7 @@ export default async function AdminOverview({
   const checklist: [string, boolean][] = [
     [tr(locale, 'إعدادات البطولة (عدد اللاعبين، حجم الغرفة)', 'Settings (capacity, room size)'), (t!.max_participants ?? 0) > 0],
     [tr(locale, 'التاريخ محدد', 'Date set'), Boolean(t!.starts_at)],
-    [tr(locale, 'نقاط المركز والكيلز', 'Placement and kill points'), Object.keys(rule?.placement_points ?? {}).length > 0],
+    [tr(locale, 'نقاط المركز والكيلز', 'Placement and kill points'), Boolean(rule?.placement_points) && Object.keys(rule?.placement_points ?? {}).length > 0 && !(rule as { is_default?: boolean } | null)?.is_default],
     [tr(locale, 'الجوائز', 'Prizes'), (pools ?? []).length > 0],
     [tr(locale, 'القواعد', 'Rules sections'), (t!.rules_sections ?? []).length > 0],
     [tr(locale, 'لاعبين مقبولين', 'Accepted players'), count('confirmed') + count('checked_in') > 0],

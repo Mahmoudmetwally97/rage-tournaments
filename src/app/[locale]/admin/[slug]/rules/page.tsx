@@ -17,7 +17,7 @@ export default async function RulesPage({
   const tid = t!.id as string;
   const { data: rule } = await supabase
     .from('tournament_scoring_rules')
-    .select('placement_points,kill_points,round_count')
+    .select('placement_points,kill_points,round_count,is_default')
     .eq('tournament_id', tid)
     .eq('is_active', true)
     .maybeSingle();
@@ -41,6 +41,13 @@ export default async function RulesPage({
           <label className="text-xs text-[#a4a6aa]">{tr(locale, 'عدد الراوندات', 'Rounds')}<input name="rounds" type="number" min={1} defaultValue={rule?.round_count ?? 1} className={inputCls} /></label>
           <div className="self-end"><Btn tone="primary">{tr(locale, 'حفظ النقاط', 'Save scoring')}</Btn></div>
         </form>
+        {(rule as { is_default?: boolean } | null)?.is_default && (
+          <p className="mt-3 border-t border-[#2b2d30] pt-3 text-[11px] text-[#a4a6aa]">
+            {tr(locale,
+              'القيم دي مبدئية لحد ما تحدد انت. احفظ القيم اللي تختارها عشان تبقى قرارك.',
+              'These are placeholder defaults, not your decision yet. Save your own values to confirm them.')}
+          </p>
+        )}
       </Card>
 
       <Card title={tr(locale, 'أقسام القواعد (عربي / English)', 'Rules sections (AR / EN)')}>
