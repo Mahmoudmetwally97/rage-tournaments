@@ -23,7 +23,7 @@ A Next.js 16 + Supabase tournament site. FFA rooms, groups, multi-stage, SD team
 - Final standing sums points and kills across all stages.
 - Duels reuse the team bracket code through `stages.participant_mode = 'solo'`. BO1/BO3 live in `stages.semi_best_of` and `stages.final_best_of`. FFA draws are private by RLS, knockout brackets are public.
 - Tournament delete order (FKs): match_results, match_participants, stage_qualifications, group_participants, matches, groups, stages, tournament_admins, tournament_scoring_rules, prize_rewards and prize_pools, bonuses, issues, checkins, registrations, tournaments.
-- The Discord bot lives on the branch `feat/discord-results-bot`. It is not merged into this branch.
+- The Discord bot is in `bot/` (separate Node program) with site routes in `src/app/api/bot/*` and `src/lib/bot/*`. Its identity comes from `BRAND_NAME` and `BOT_COMMAND` in the bot env. Bot secrets and the service role key stay in env only. Do not point a bot at another copy's site.
 
 ## Commands
 `npm run dev`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.

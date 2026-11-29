@@ -2,12 +2,12 @@
 
 An esports tournament site: players sign up, register, check in and follow live standings and brackets. Organizers run everything from an admin console. Arabic (RTL) and English. One codebase can run many differently branded copies: each copy has its own brand file, database, Vercel project, Discord bot and domain.
 
-> Status: preview builds only. Branch `feat/white-label-brand-config` (built on `feat/home-redesign-broadcast`). Nothing here is merged to the default branch or in production.
+> Status: preview builds only. Branch `feat/white-label-brand-config` (built on `feat/home-redesign-broadcast`, with the Discord bot merged in). Nothing here is merged to the default branch or in production.
 > Quick links: [new copy guide](docs/NEW_COPY_SETUP.md), [project notes for AI assistants](CLAUDE.md), other docs in `docs/`.
 
 ## ملخص سريع بالعربي
 - الموقع: Next.js (واجهة + سيرفر في نفس المشروع) وقاعدة البيانات Supabase (Postgres + دخول المستخدمين + صلاحيات). مفيش سيرفر باك منفصل: المنطق كله دوال SQL في قاعدة البيانات، والموقع بينادي عليها.
-- البوت (اختياري): برنامج Node منفصل بيقرا سكرين شوت النتايج من ديسكورد، وموجود على فرع `feat/discord-results-bot` (لسه متدمجش في الفرع ده).
+- البوت (اختياري): برنامج Node منفصل بيقرا سكرين شوت النتايج من ديسكورد، وموجود في فولدر `bot/` (اتدمج في الفرع ده). اسم البوت وأمره بيتغيروا من `BRAND_NAME` و`BOT_COMMAND`.
 - هوية الموقع (الاسم، اللوجو، الألوان، اللينكات، اللعبة): ملف واحد `src/brand/<اسم>.ts`، والصور في `public/brand`. الجدول الكامل في `docs/NEW_COPY_SETUP.md`.
 - التشغيل المحلي: `npm install` ثم انسخ `.env.example` إلى `.env.local` واكتب مفاتيح Supabase ثم `npm run dev`.
 - أي نسخة جديدة محتاجة: Supabase جديد، Vercel جديد، دومين، وبوت ديسكورد لو عايز. ومحدش يفتح حاجة منهم من غير موافقة صاحب المشروع.
@@ -41,10 +41,11 @@ Packages (installed by `npm install`): next, react, react-dom, @supabase/ssr, @s
 | `NEXT_PUBLIC_SITE_URL` | site | Public address of this copy, no trailing slash |
 | `NEXT_PUBLIC_BRAND` | site | Brand file to use: `rage` (default) or your own id |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only | Needed only by the bot routes. Never in the browser, never in a file in git |
+| `BOT_SHARED_SECRET`, `BOT_OWNER_DISCORD_ID`, `VISION_PROVIDER`, `VISION_MODEL`, `GEMINI_API_KEY` or `OPENAI_API_KEY` | server only | Bot only, see the bot section |
 
 ## Run it locally, step by step
 1. Install Node 20.9+ and run `npm install`.
-2. In Supabase, create a project. Open the SQL editor and run every file in `supabase/migrations/` in file-name order (the numbering has gaps, that is fine: 0019, 0021 and 0024 belong to the bot branch).
+2. In Supabase, create a project. Open the SQL editor and run every file in `supabase/migrations/` in file-name order (the numbering has gaps, that is fine; the bot migrations 0019, 0021, 0024 and 0060 are included).
 3. Run `supabase/scripts/new_copy_game.sql` only for a copy of another game. For Rage, the seeded game is already CrossFire - RAGE.
 4. `cp .env.example .env.local` and fill the Supabase URL and anon key. Optionally add `NEXT_PUBLIC_BRAND=sample` to see the rebranded sample.
 5. `npm run dev` and open http://localhost:3000 (it redirects to the default language).
@@ -82,11 +83,17 @@ Checks before pushing: `npm run typecheck`, `npm run lint`, `npm test`, `npm run
 - Auth: email and password, plus Google and Discord login if you enable them in Supabase. Set the Site URL and redirect URLs to the copy's domain. Before launch turn "Confirm email" on with real SMTP.
 - Use a separate Supabase project per copy.
 
-## Discord results bot (optional)
-The bot reads result screenshots posted in linked Discord channels, stores them as pending on the site, and an organizer approves with a button or a check-mark reaction. Nothing is auto-approved.
-- Code: branch `feat/discord-results-bot`, folder `bot/`. Site side: `src/app/api/bot/*`, `src/lib/bot/*`, admin page `/admin/<slug>/bot`, migrations 0019, 0021, 0024. **This branch is not merged into the white-label branch yet**, so this copy has no bot until it is merged.
-- Steps: (1) create a Discord application and bot, turn on Message Content Intent; (2) in the bot folder run `npm install`, `npm run build`, `npm start` (or use the Dockerfile on Railway, Fly or Render); (3) set the bot env vars `DISCORD_BOT_TOKEN`, `DISCORD_APP_ID`, `RAGE_API_URL` (the site address) and `BOT_SHARED_SECRET` (24+ characters, same value on the site); (4) on the site set `BOT_SHARED_SECRET`, `BOT_OWNER_DISCORD_ID`, `SUPABASE_SERVICE_ROLE_KEY` and the vision key (`VISION_PROVIDER`, `VISION_MODEL`, and `GEMINI_API_KEY` or `OPENAI_API_KEY`); (5) invite the bot with View Channels, Send Messages, Embed Links, Add Reactions, Read Message History; (6) in a channel run `/rage link tournament:<slug>`.
-- Each copy needs its own Discord application and its own secret.
+## Discord results bot (optional, included)
+The bot reads result screenshots posted in linked Discord channels, stores them as pending on the site, and an organizer approves with a button or a check-mark reaction (or from `/admin/<slug>/bot`). Nothing is auto-approved. It can also post notices (check-in open, check-in expired) and announce new tournaments in one channel.
+- Parts: the bot program in `bot/` (discord.js, runs anywhere Node runs), the site routes `src/app/api/bot/*`, helpers `src/lib/bot/*`, the admin page `/admin/<slug>/bot`, and migrations 0019, 0021, 0024 and 0060.
+- Run steps:
+  1. Create a Discord application and bot. Turn on Message Content Intent.
+  2. On the site (Vercel env): `BOT_SHARED_SECRET` (24+ characters), `BOT_OWNER_DISCORD_ID` (your Discord user id, can approve), `SUPABASE_SERVICE_ROLE_KEY`, and the vision settings `VISION_PROVIDER`, `VISION_MODEL` plus `GEMINI_API_KEY` or `OPENAI_API_KEY`. Optional `NOTIFY_SLUGS`.
+  3. In `bot/`: `cp .env.example .env`, fill `DISCORD_BOT_TOKEN`, `DISCORD_APP_ID`, `RAGE_API_URL` (or `SITE_API_URL`, the site address) and the same `BOT_SHARED_SECRET`. Then `npm install`, `npm run build`, `npm start` (or deploy the `Dockerfile` on Railway, Fly or Render). Local dev: `npm run dev`.
+  4. Invite the bot with View Channels, Send Messages, Embed Links, Add Reactions, Read Message History.
+  5. In a channel run `/<command> link tournament:<slug>` (`/rage` by default). `/<command> help` explains the rest.
+- Identity of the bot: `BRAND_NAME` (footer and texts, default "RAGE Tournaments") and `BOT_COMMAND` (slash command name, default `rage`) in the bot's env. Site-side notice texts use the brand file.
+- Each copy needs its own Discord application, token and secret. Never put the token or the service role key in git.
 
 ## Deploy (Vercel)
 1. Import the repo as a new Vercel project.
@@ -102,6 +109,7 @@ The bot reads result screenshots posted in linked Discord channels, stores them 
 src/brand/           brand files (identity)        src/app/[locale]/   pages and admin console
 src/components/      UI pieces                     src/lib/engine/     tournament logic helpers
 src/lib/i18n/        Arabic and English texts      src/lib/supabase/   Supabase clients
+bot/                 Discord results bot           src/lib/bot/        bot logic used by the site routes
 supabase/migrations/ database                      supabase/scripts/   one-off SQL helpers
 public/brand/        images                        docs/               product and design docs
 tests/unit/          Vitest tests
