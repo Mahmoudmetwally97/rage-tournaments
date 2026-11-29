@@ -30,7 +30,7 @@ export default function AuthFinish() {
       {err ? (
         <>
           <p className="text-sm font-bold text-[#FCA5A5]">{err}</p>
-          <a className="mt-4 inline-block text-sm font-extrabold text-[#e5ed43] underline" href={`/${locale}/login`}>{ar ? 'رجوع لتسجيل الدخول' : 'Back to login'}</a>
+          <a className="mt-4 inline-block text-sm font-extrabold text-brand-accent underline" href={`/${locale}/login`}>{ar ? 'رجوع لتسجيل الدخول' : 'Back to login'}</a>
         </>
       ) : (
         <p className="text-sm font-bold text-[#a4a6aa]">{ar ? 'جاري تسجيل الدخول...' : 'Signing you in...'}</p>

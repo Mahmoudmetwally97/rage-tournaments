@@ -1,4 +1,5 @@
 'use client';
+import { BRAND } from '@/brand';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -104,11 +105,11 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
 
   return (
     <div className="relative mx-auto max-w-md px-4 py-12">
-      <div className="clip-card card-surface border-t-2 border-t-[#e5ed43] border-x border-b border-[#2b2d30] bg-[#151619] p-7 sm:p-9">
+      <div className="clip-card card-surface border-t-2 border-t-brand-accent border-x border-b border-[#2b2d30] bg-brand-surface p-7 sm:p-9">
         <div className="mb-5 flex items-center justify-between">
           <Image
-            src="/brand/logo-rage-fire.png"
-            alt="RAGE"
+            src={BRAND.images.logo}
+            alt={BRAND.name}
             width={100}
             height={28}
             className="h-6 w-auto"
@@ -132,8 +133,8 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
                 key={step}
                 className={`rounded-none border p-2 text-center text-[11px] font-bold ${
                   i === 0
-                    ? 'border-[#e5ed43]/50 bg-[#e5ed43]/15 text-[#e5ed43]'
-                    : 'border-[#2b2d30] bg-[#0d0e10] text-[#6f7276]'
+                    ? 'border-brand-accent/50 bg-brand-accent/15 text-brand-accent'
+                    : 'border-[#2b2d30] bg-brand-bg text-[#6f7276]'
                 }`}
               >
                 <span className="ltr-isolate">{i + 1}.</span> {step}
@@ -159,8 +160,8 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="ProSniper"
-                className="w-full clip-chip border border-[#2b2d30] bg-[#0d0e10] px-4 py-3 text-sm text-[#f4f4ed] focus:border-[#e5ed43] focus:outline-none ltr-isolate"
+                placeholder={BRAND.ignPlaceholder}
+                className="w-full clip-chip border border-[#2b2d30] bg-brand-bg px-4 py-3 text-sm text-[#f4f4ed] focus:border-brand-accent focus:outline-none ltr-isolate"
               />
             </div>
           )}
@@ -172,8 +173,8 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="player@ragegames.net"
-              className="w-full clip-chip border border-[#2b2d30] bg-[#0d0e10] px-4 py-3 text-sm text-[#f4f4ed] focus:border-[#e5ed43] focus:outline-none ltr-isolate"
+              placeholder={BRAND.emailPlaceholder}
+              className="w-full clip-chip border border-[#2b2d30] bg-brand-bg px-4 py-3 text-sm text-[#f4f4ed] focus:border-brand-accent focus:outline-none ltr-isolate"
             />
           </div>
 
@@ -186,7 +187,7 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full clip-chip border border-[#2b2d30] bg-[#0d0e10] px-4 py-3 text-sm text-[#f4f4ed] focus:border-[#e5ed43] focus:outline-none ltr-isolate"
+              className="w-full clip-chip border border-[#2b2d30] bg-brand-bg px-4 py-3 text-sm text-[#f4f4ed] focus:border-brand-accent focus:outline-none ltr-isolate"
             />
           </div>
 
@@ -199,7 +200,7 @@ export function DemoAuthForm({ mode, locale, dict }: DemoAuthFormProps) {
           {mode === 'login' ? dict.auth.noAccount : dict.auth.hasAccount}{' '}
           <Link
             href={`/${locale}/${mode === 'login' ? 'register' : 'login'}`}
-            className="font-bold text-[#e5ed43] hover:underline"
+            className="font-bold text-brand-accent hover:underline"
           >
             {mode === 'login' ? dict.nav.signup : dict.nav.login}
           </Link>

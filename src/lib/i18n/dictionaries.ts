@@ -1,12 +1,13 @@
+import { BRAND, brandText } from '@/brand';
 export type Locale = 'ar' | 'en';
 
 export function isValidLocale(val: string): val is Locale {
-  return val === 'ar' || val === 'en';
+  return (val === 'ar' || val === 'en') && BRAND.locales.enabled.includes(val);
 }
 
-export const dictionaries = {
+const rawDictionaries = {
   ar: {
-    brand: 'RAGE TOURNAMENTS',
+    brand: '{brand}',
     demoBanner: 'نسخة معاينة قيد التجهيز (PREVIEW) — المواعيد والجوائز والنقاط تُعلن لاحقاً',
     nav: {
       home: 'الرئيسية',
@@ -21,9 +22,9 @@ export const dictionaries = {
       menuClose: 'إغلاق القائمة'
     },
     hero: {
-      eyebrow: 'CROSSFIRE • RAGE ESPORTS',
-      title: 'نافس على مستوى احترافي. اصنع اسمك في بطولات RAGE.',
-      subtitle: 'منصة بطولات مستقلة لـ CrossFire RAGE. تسجيل سريع، تنظيم دقيق للمراحل والمجموعات، ومتابعة لحظية للنتائج والترتيب.',
+      eyebrow: '{GAME} • {wordmark} ESPORTS',
+      title: 'نافس على مستوى احترافي. اصنع اسمك في بطولات {wordmark}.',
+      subtitle: 'منصة بطولات مستقلة لـ {game} {wordmark}. تسجيل سريع، تنظيم دقيق للمراحل والمجموعات، ومتابعة لحظية للنتائج والترتيب.',
       ctaPrimary: 'استكشف البطولات',
       ctaSecondary: 'أنشئ حسابك الآن'
     },
@@ -102,8 +103,8 @@ export const dictionaries = {
       checkInStatus: 'حالة Check-in',
       checkInReady: 'مؤكد',
       checkInPending: 'بانتظار التحضير',
-      rageLinkTitle: 'ربط حساب RAGE',
-      rageLinkDesc: 'الربط الاختياري بحساب RAGE قيد التحقق التقني ولا يعطلك عن المشاركة.',
+      rageLinkTitle: 'ربط حساب {account}',
+      rageLinkDesc: 'الربط الاختياري بحساب {account} قيد التحقق التقني ولا يعطلك عن المشاركة.',
       browseAction: 'تصفح بطولات جديدة'
     },
     leaderboard: {
@@ -116,7 +117,7 @@ export const dictionaries = {
     }
   },
   en: {
-    brand: 'RAGE TOURNAMENTS',
+    brand: '{brand}',
     demoBanner: 'PREVIEW BUILD — dates, prizes and points to be announced',
     nav: {
       home: 'Home',
@@ -131,9 +132,9 @@ export const dictionaries = {
       menuClose: 'Close menu'
     },
     hero: {
-      eyebrow: 'CROSSFIRE • RAGE ESPORTS',
-      title: 'Compete at a pro level. Make your name in RAGE tournaments.',
-      subtitle: 'An independent esports tournament platform for CrossFire RAGE. Fast registration, structured multi-stage operations, and verified standings.',
+      eyebrow: '{GAME} • {wordmark} ESPORTS',
+      title: 'Compete at a pro level. Make your name in {wordmark} tournaments.',
+      subtitle: 'An independent esports tournament platform for {game} {wordmark}. Fast registration, structured multi-stage operations, and verified standings.',
       ctaPrimary: 'Browse Tournaments',
       ctaSecondary: 'Create Account'
     },
@@ -190,7 +191,7 @@ export const dictionaries = {
       successCode: 'Registration Reference ID'
     },
     auth: {
-      loginTitle: 'Log In to RAGE Tournaments',
+      loginTitle: 'Log In to {wordmark} Tournaments',
       loginSubtitle: 'Sign in with your independent account to manage tournaments and matches.',
       signupTitle: 'Create Your Account',
       signupSubtitle: 'Fast 3-step onboarding — you will only enter your IGN when joining your first tournament.',
@@ -212,8 +213,8 @@ export const dictionaries = {
       checkInStatus: 'Check-in Status',
       checkInReady: 'Checked In',
       checkInPending: 'Check-in Pending',
-      rageLinkTitle: 'RAGE Account Linking',
-      rageLinkDesc: 'Optional RAGE account linking is pending technical verification and does not block participation.',
+      rageLinkTitle: '{account} Account Linking',
+      rageLinkDesc: 'optional {account} account linking is pending technical verification and does not block participation.',
       browseAction: 'Browse Tournaments'
     },
     leaderboard: {
@@ -231,4 +232,17 @@ type DeepString<T> = {
   readonly [K in keyof T]: T[K] extends string ? string : T[K] extends readonly string[] ? readonly string[] : DeepString<T[K]>;
 };
 
-export type Dictionary = DeepString<(typeof dictionaries)['en']>;
+export type Dictionary = DeepString<(typeof rawDictionaries)['en']>;
+
+/** Fill {brand}, {game}, {wordmark}, {account} from src/brand into every string. */
+function applyBrand<T>(v: T, locale: Locale): T {
+  if (typeof v === 'string') return brandText(v, locale) as unknown as T;
+  if (Array.isArray(v)) return v.map((x) => applyBrand(x, locale)) as unknown as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, applyBrand(x, locale)])) as T;
+  return v;
+}
+
+export const dictionaries = {
+  ar: applyBrand(rawDictionaries.ar, 'ar'),
+  en: applyBrand(rawDictionaries.en, 'en')
+} as unknown as { ar: Dictionary; en: Dictionary };

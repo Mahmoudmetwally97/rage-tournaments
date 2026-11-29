@@ -1,4 +1,5 @@
 'use client';
+import { BRAND } from '@/brand';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -102,15 +103,15 @@ export function Navbar({ locale, dict }: NavbarProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#2b2d30] bg-[#0d0e10]/95 backdrop-blur">
-      <div className="border-b border-[#2b2d30] bg-[#151619] px-4 py-1.5 text-center text-xs text-[#a4a6aa]">
+    <header className="sticky top-0 z-40 border-b border-[#2b2d30] bg-brand-bg/95 backdrop-blur">
+      <div className="border-b border-[#2b2d30] bg-brand-surface px-4 py-1.5 text-center text-xs text-[#a4a6aa]">
         {dict.demoBanner}
       </div>
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href={`/${locale}`} className="brand-lockup" aria-label="RAGE Tournaments">
-          <span className="brand-wordmark">RAGE</span>
-          <span className="brand-sublabel">{locale === 'ar' ? 'بطولات' : 'TOURNAMENTS'}</span>
+        <Link href={`/${locale}`} className="brand-lockup" aria-label={BRAND.name}>
+          <span className="brand-wordmark">{BRAND.wordmark}</span>
+          <span className="brand-sublabel">{BRAND.sublabel[locale]}</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1.5 text-sm font-bold">
@@ -125,8 +126,8 @@ export function Navbar({ locale, dict }: NavbarProps) {
                 href={item.href}
                 className={`clip-chip px-4 py-2 font-extrabold transition-colors ${
                   isActive
-                    ? 'bg-[#e5ed43] text-[#0d0e10]'
-                    : 'text-[#a4a6aa] hover:bg-[#151619] hover:text-[#f4f4ed]'
+                    ? 'bg-brand-accent text-brand-bg'
+                    : 'text-[#a4a6aa] hover:bg-brand-surface hover:text-[#f4f4ed]'
                 }`}
               >
                 {item.label}
@@ -136,12 +137,14 @@ export function Navbar({ locale, dict }: NavbarProps) {
         </nav>
 
         <div className="hidden md:flex items-center gap-2.5">
-          <Link
-            href={`/${otherLocale}`}
-            className="clip-btn rounded-none bg-[#23252a] px-3 py-2 text-xs font-extrabold text-[#f4f4ed] hover:bg-[#2d3036]"
-          >
-            {dict.nav.langSwitch}
-          </Link>
+          {BRAND.locales.enabled.length > 1 && (
+            <Link
+              href={`/${otherLocale}`}
+              className="clip-btn rounded-none bg-[#23252a] px-3 py-2 text-xs font-extrabold text-[#f4f4ed] hover:bg-[#2d3036]"
+            >
+              {dict.nav.langSwitch}
+            </Link>
+          )}
           {demoUser ? (
             <>
               {uid && <NotificationBell locale={locale} userId={uid} />}
@@ -151,7 +154,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-none border border-[#2b2d30] bg-[#151619] px-3 py-1.5 text-sm font-bold text-[#e5ed43] ltr-isolate hover:border-[#3a3d40]"
+                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-none border border-[#2b2d30] bg-brand-surface px-3 py-1.5 text-sm font-bold text-brand-accent ltr-isolate hover:border-[#3a3d40]"
                 >
                   {(prof?.avatar_url || (demoUser.avatar && /^https:\/\//.test(demoUser.avatar))) && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -173,7 +176,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
                         { href: `/${locale}/dashboard`, label: locale === 'ar' ? 'بطولاتي' : 'My tournaments' },
                         ...(isOrganizer ? [{ href: `/${locale}/admin`, label: locale === 'ar' ? 'لوحة الإدارة' : 'Admin console' }] : [])
                       ].map((i) => (
-                        <Link key={i.href} href={i.href} role="menuitem" onClick={() => setMenuOpen(false)} className="block px-3 py-2 text-sm font-bold text-[#d6d7d2] hover:bg-[#1b1d20] hover:text-[#e5ed43]">{i.label}</Link>
+                        <Link key={i.href} href={i.href} role="menuitem" onClick={() => setMenuOpen(false)} className="block px-3 py-2 text-sm font-bold text-[#d6d7d2] hover:bg-brand-elevated hover:text-brand-accent">{i.label}</Link>
                       ))}
                       <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void handleLogout(); }} className="mt-1 block w-full cursor-pointer border-t border-[#2b2d30] px-3 py-2 text-start text-sm font-bold text-[#FCA5A5] hover:bg-[#EF4444]/10">{dict.nav.logout}</button>
                     </div>
@@ -191,7 +194,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
               </Link>
               <Link
                 href={`/${locale}/register`}
-                className="rounded-none bg-[#e5ed43] px-4 py-1.5 text-sm font-extrabold text-[#0d0e10] hover:bg-[#eef46b]"
+                className="rounded-none bg-brand-accent px-4 py-1.5 text-sm font-extrabold text-brand-bg hover:bg-brand-hover"
               >
                 {dict.nav.signup}
               </Link>
@@ -206,7 +209,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? dict.nav.menuClose : dict.nav.menuOpen}
-          className="rounded-none border border-[#2b2d30] bg-[#151619] p-2 text-[#f4f4ed] hover:border-[#3a3d40] cursor-pointer"
+          className="rounded-none border border-[#2b2d30] bg-brand-surface p-2 text-[#f4f4ed] hover:border-[#3a3d40] cursor-pointer"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             {mobileOpen ? (

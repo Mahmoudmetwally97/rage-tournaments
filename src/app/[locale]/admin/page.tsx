@@ -49,7 +49,7 @@ export default async function AdminHomePage({ params }: { params: Promise<{ loca
           {isSuper && (
             <Link
               href={`/${locale}/admin/new`}
-              className="clip-btn btn-shine bg-[#e5ed43] px-4 py-2 text-xs font-extrabold text-[#0d0e10] hover:bg-[#eef46b]"
+              className="clip-btn btn-shine bg-brand-accent px-4 py-2 text-xs font-extrabold text-brand-bg hover:bg-brand-hover"
             >
               + {locale === 'ar' ? 'بطولة جديدة' : 'Create tournament'}
             </Link>
@@ -69,7 +69,7 @@ export default async function AdminHomePage({ params }: { params: Promise<{ loca
         {(tournaments ?? []).map((t) => (
           <article
             key={t.id}
-            className="flex flex-wrap items-center justify-between gap-4 border border-[#2b2d30] bg-[#151619] p-5"
+            className="flex flex-wrap items-center justify-between gap-4 border border-[#2b2d30] bg-brand-surface p-5"
           >
             <div>
               <h2 className="text-lg font-extrabold text-[#f4f4ed]">
@@ -89,7 +89,7 @@ export default async function AdminHomePage({ params }: { params: Promise<{ loca
               </Link>
               <Link
                 href={`/${locale}/admin/${t.slug}`}
-                className="border border-[#e5ed43] bg-[#e5ed43] px-4 py-2 text-xs font-bold text-[#0d0e10]"
+                className="border border-brand-accent bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg"
               >
                 {locale === 'ar' ? 'إدارة' : 'Manage'}
               </Link>

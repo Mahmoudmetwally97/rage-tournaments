@@ -45,7 +45,7 @@ export function ForgotForm({ locale }: { locale: L }) {
           </label>
           {state === 'error' && <p className="text-xs text-[#ff6a6a]">{msg}</p>}
           <div className="flex items-center justify-between gap-3">
-            <Link href={`/${locale}/login`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">{t(ar, 'رجوع للدخول', 'Back to sign in')}</Link>
+            <Link href={`/${locale}/login`} className="text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">{t(ar, 'رجوع للدخول', 'Back to sign in')}</Link>
             <Btn tone="primary">{state === 'busy' ? t(ar, 'جاري الإرسال…', 'Sending…') : t(ar, 'ابعت اللينك', 'Send the link')}</Btn>
           </div>
         </form>
@@ -92,7 +92,7 @@ export function ResetForm({ locale }: { locale: L }) {
       {state === 'done' ? (
         <p className="text-sm text-[#f4f4ed]" data-testid="reset-done">
           {t(ar, 'اتغير. تقدر تدخل بالباسورد الجديد دلوقتي.', 'Changed. You can sign in with the new password now.')}{' '}
-          <Link href={`/${locale}/login`} className="font-bold text-[#e5ed43]">{t(ar, 'دخول', 'Sign in')}</Link>
+          <Link href={`/${locale}/login`} className="font-bold text-brand-accent">{t(ar, 'دخول', 'Sign in')}</Link>
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-3">

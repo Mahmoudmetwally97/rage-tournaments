@@ -42,24 +42,24 @@ export default async function TeamPage({
       </div>
 
       {sp.err && <p className="border border-[#ff5d5d]/40 bg-[#ff5d5d]/10 p-3 text-sm text-[#ff9a9a]">{sp.err}</p>}
-      {sp.ok && <p className="border border-[#e5ed43]/40 bg-[#e5ed43]/10 p-3 text-sm text-[#e5ed43]">{ar ? 'تم الحفظ' : 'Saved'}</p>}
+      {sp.ok && <p className="border border-brand-accent/40 bg-brand-accent/10 p-3 text-sm text-brand-accent">{ar ? 'تم الحفظ' : 'Saved'}</p>}
 
       {(flags ?? []).filter((x: { status?: string }) => !x.status || x.status === 'open').length > 0 && (
         <section className="space-y-2 border border-[#ff9a3d]/40 bg-[#ff9a3d]/5 p-4">
           <h2 className="text-sm font-extrabold text-[#ffb36b]">{ar ? 'أسماء محتاجة مراجعة' : 'Names to review'}</h2>
           <p className="text-xs text-[#a4a6aa]">{ar ? 'الموقع بيعلّم الأسماء المشبوهة بس، مفيش حاجة بتتخفى تلقائياً.' : 'The site only flags suspicious names. Nothing is hidden automatically.'}</p>
           {(flags ?? []).map((x: { id: string; kind: string; name: string; matched: string; user_id: string | null; username: string | null; tournament_slug: string | null }) => (
-            <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border border-[#2b2d30] bg-[#151619] p-3 text-sm">
+            <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border border-[#2b2d30] bg-brand-surface p-3 text-sm">
               <div className="min-w-0">
                 <b className="text-[#f4f4ed] ltr-isolate">{x.name}</b>
                 <span className="ms-2 text-xs text-[#a4a6aa]">{x.kind === 'username' ? (ar ? 'اسم مستخدم' : 'username') : (ar ? 'اسم لاعب في بطولة' : 'in-tournament name')}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {x.kind === 'username' && x.username && (
-                  <Link href={`/${locale}/admin/team?q=${encodeURIComponent(x.username)}`} className={`${btn} border-[#e5ed43] text-[#e5ed43]`}>{ar ? 'افتح' : 'Open'}</Link>
+                  <Link href={`/${locale}/admin/team?q=${encodeURIComponent(x.username)}`} className={`${btn} border-brand-accent text-brand-accent`}>{ar ? 'افتح' : 'Open'}</Link>
                 )}
                 {x.kind !== 'username' && x.tournament_slug && (
-                  <Link href={`/${locale}/admin/${x.tournament_slug}/participants`} className={`${btn} border-[#e5ed43] text-[#e5ed43]`}>{ar ? 'افتح المشاركين' : 'Open participants'}</Link>
+                  <Link href={`/${locale}/admin/${x.tournament_slug}/participants`} className={`${btn} border-brand-accent text-brand-accent`}>{ar ? 'افتح المشاركين' : 'Open participants'}</Link>
                 )}
                 <form action={resolveNameFlag}>
                   <input type="hidden" name="locale" value={locale} />
@@ -74,8 +74,8 @@ export default async function TeamPage({
       )}
 
       <form className="flex gap-2" action="" method="get">
-        <input name="q" defaultValue={q} placeholder={ar ? 'ابحث باسم المستخدم...' : 'Search by username...'} className="w-full border border-[#2b2d30] bg-[#151619] px-4 py-2.5 text-sm text-[#f4f4ed]" />
-        <button className="clip-btn bg-[#e5ed43] px-5 text-xs font-extrabold text-[#0d0e10]">{ar ? 'بحث' : 'Search'}</button>
+        <input name="q" defaultValue={q} placeholder={ar ? 'ابحث باسم المستخدم...' : 'Search by username...'} className="w-full border border-[#2b2d30] bg-brand-surface px-4 py-2.5 text-sm text-[#f4f4ed]" />
+        <button className="clip-btn bg-brand-accent px-5 text-xs font-extrabold text-brand-bg">{ar ? 'بحث' : 'Search'}</button>
       </form>
       <p className="text-xs text-[#a4a6aa]">{q ? (ar ? 'نتائج البحث' : 'Search results') : ar ? 'الأدمن والمشرفين الحاليين' : 'Current admins and moderators'}</p>
 
@@ -84,7 +84,7 @@ export default async function TeamPage({
           const self = u.id === user.id;
           const locked = u.role === 'owner' || (u.role === 'super_admin' && !isOwner);
           return (
-            <article key={u.id} className="flex flex-wrap items-center justify-between gap-3 border border-[#2b2d30] bg-[#151619] p-4">
+            <article key={u.id} className="flex flex-wrap items-center justify-between gap-3 border border-[#2b2d30] bg-brand-surface p-4">
               <div>
                 <p className="font-extrabold text-[#f4f4ed] ltr-isolate">{u.username}{self && <span className="ms-2 text-[10px] text-[#a4a6aa]">({ar ? 'انت' : 'you'})</span>}</p>
                 <p className="text-xs text-[#a4a6aa]">{rn(u.role)}</p>
@@ -99,7 +99,7 @@ export default async function TeamPage({
                       <input type="hidden" name="q" value={q} />
                       <input type="hidden" name="user" value={u.id} />
                       <input type="hidden" name="role" value={r} />
-                      <button className={`${btn} ${r === 'player' ? 'border-[#ff5d5d]/50 text-[#ff9a9a]' : r === 'super_admin' ? 'border-[#e5ed43] text-[#e5ed43]' : 'border-[#2b2d30] text-[#f4f4ed]'}`}>
+                      <button className={`${btn} ${r === 'player' ? 'border-[#ff5d5d]/50 text-[#ff9a9a]' : r === 'super_admin' ? 'border-brand-accent text-brand-accent' : 'border-[#2b2d30] text-[#f4f4ed]'}`}>
                         {r === 'moderator' ? (ar ? 'خليه مشرف' : 'Make moderator') : r === 'super_admin' ? (ar ? 'خليه أدمن (كامل الصلاحيات)' : 'Make admin (full access)') : ar ? 'شيل الصلاحية' : 'Remove role'}
                       </button>
                     </form>
@@ -115,8 +115,8 @@ export default async function TeamPage({
                       <input type="hidden" name="q" value={q} />
                       <input type="hidden" name="user" value={u.id} />
                       <input type="hidden" name="mode" value="rename" />
-                      <input name="name" minLength={2} maxLength={24} required placeholder={ar ? 'اسم بديل (2-24)' : 'Replacement name (2-24)'} className="border border-[#2b2d30] bg-[#0d0e10] px-3 py-1.5 text-[#f4f4ed]" />
-                      <button className={`${btn} border-[#e5ed43] text-[#e5ed43]`}>{ar ? 'غيّر الاسم العام' : 'Set public name'}</button>
+                      <input name="name" minLength={2} maxLength={24} required placeholder={ar ? 'اسم بديل (2-24)' : 'Replacement name (2-24)'} className="border border-[#2b2d30] bg-brand-bg px-3 py-1.5 text-[#f4f4ed]" />
+                      <button className={`${btn} border-brand-accent text-brand-accent`}>{ar ? 'غيّر الاسم العام' : 'Set public name'}</button>
                     </form>
                     {!u.public_hidden && (
                       <form action={setUserPublicName}>
@@ -143,7 +143,7 @@ export default async function TeamPage({
         <h2 className="mb-3 text-lg font-extrabold text-[#f4f4ed]">{ar ? 'آخر التغييرات' : 'Recent changes'}</h2>
         <div className="space-y-2">
           {(changes ?? []).map((c: { created_at: string; actor: string; target: string; old_role: string; new_role: string }, i: number) => (
-            <p key={i} className="border border-[#2b2d30] bg-[#151619] px-4 py-2 text-xs text-[#a4a6aa]">
+            <p key={i} className="border border-[#2b2d30] bg-brand-surface px-4 py-2 text-xs text-[#a4a6aa]">
               <span className="ltr-isolate">{new Date(c.created_at).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</span>{' · '}
               <b className="text-[#f4f4ed] ltr-isolate">{c.actor}</b> {ar ? 'غيّر' : 'changed'} <b className="text-[#f4f4ed] ltr-isolate">{c.target}</b>: {rn(c.old_role)} → {rn(c.new_role)}
             </p>

@@ -30,7 +30,7 @@ export function timeAgo(iso: string, locale: 'ar' | 'en', now = Date.now()): str
 
 export function kindTone(kind: string): string {
   if (kind.includes('rejected') || kind.includes('cancelled') || kind.includes('expired') || kind.includes('disqualified') || kind.includes('declined')) return '#FCA5A5';
-  if (kind.includes('checkin') || kind.includes('soon')) return '#e5ed43';
+  if (kind.includes('checkin') || kind.includes('soon')) return 'var(--accent-primary)';
   if (kind.includes('team')) return '#7dd3fc';
   return '#d6d7d2';
 }

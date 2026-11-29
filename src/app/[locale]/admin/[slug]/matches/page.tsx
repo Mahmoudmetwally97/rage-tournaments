@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { label } from '@/lib/labels';
 import { duelLabel } from '@/lib/format';
 import { requireOrganizer, tr } from '@/lib/admin';
@@ -52,10 +53,12 @@ export default async function MatchesPage({
           {isSolo && (
             <form action={setStageVariant} className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#2b2d30] pt-3">
               <Hidden values={{ locale, slug, stage_id: stageId ?? '' }} />
+{BRAND.modes.sniperVariant && (
               <label className="flex items-center gap-2 text-xs font-bold text-[#a4a6aa]">
-                <input type="checkbox" name="variant" value="sniper" defaultChecked={variant === 'sniper'} className="h-4 w-4 accent-[#e5ed43]" data-testid="stage-sniper" />
+                <input type="checkbox" name="variant" value="sniper" defaultChecked={variant === 'sniper'} className="h-4 w-4 accent-brand-accent" data-testid="stage-sniper" />
                 {tr(locale, 'Sniper 1v1 (سنابر بس)', 'Sniper 1v1 (snipers only)')}
               </label>
+)}
               <Btn>{tr(locale, 'حفظ النوع', 'Save variant')}</Btn>
               <span className="text-[11px] text-[#6f7276]">{tr(locale, 'الشكل بس: بيغيّر اسم النظام وقواعد الماتش، البطولة نفسها 1v1.', 'Label only: it changes the format name and the match rules shown, the bracket itself is still 1v1.')}</span>
             </form>
@@ -114,7 +117,7 @@ export default async function MatchesPage({
                 <form action={isDouble ? saveTeamMatchDe : saveTeamMatch} className="flex flex-wrap items-center gap-1 border-t border-[#2b2d30] p-2">
                   <Hidden values={{ locale, slug, tid, match_id: m.id }} />
                   {m.bestOf > 1 && (
-                    <span className="text-[10px] font-extrabold text-[#e5ed43]" title={ar ? 'عدد المابات' : 'maps'}>
+                    <span className="text-[10px] font-extrabold text-brand-accent" title={ar ? 'عدد المابات' : 'maps'}>
                       BO{m.bestOf}
                     </span>
                   )}
@@ -245,10 +248,12 @@ export default async function MatchesPage({
               <option value="double_elim">{tr(locale, 'إقصاء مزدوج (Double elimination)', 'Double elimination')}</option>
             </select>
           </label>
+{BRAND.modes.sniperVariant && (
           <label className="flex items-center gap-2 pb-2 text-xs font-bold text-[#a4a6aa]">
-            <input type="checkbox" name="variant" value="sniper" className="h-4 w-4 accent-[#e5ed43]" data-testid="duel-sniper" />
+            <input type="checkbox" name="variant" value="sniper" className="h-4 w-4 accent-brand-accent" data-testid="duel-sniper" />
             {tr(locale, 'Sniper 1v1', 'Sniper 1v1')}
           </label>
+)}
           <Btn tone="primary">{tr(locale, 'إنشاء مرحلة 1v1', 'Create 1v1 stage')}</Btn>
         </form>
       </Card>
@@ -257,7 +262,7 @@ export default async function MatchesPage({
         <Card title={tr(locale, `خطوات المرحلة ${selOrder}: ${ar2 ? sel.name_ar : sel.name_en}`, `Stage ${selOrder} steps: ${ar2 ? sel.name_ar : sel.name_en}`)}>
           <ol className="space-y-3 text-sm text-[#f4f4ed]" data-testid="stage-flow">
             <li className="flex gap-3">
-              <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center text-xs font-black ${allDone ? 'bg-[#e5ed43] text-[#121408]' : 'bg-[#2b2d30] text-[#a4a6aa]'}`}>{allDone ? '✓' : '1'}</span>
+              <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center text-xs font-black ${allDone ? 'bg-brand-accent text-brand-ink' : 'bg-[#2b2d30] text-[#a4a6aa]'}`}>{allDone ? '✓' : '1'}</span>
               <div>
                 <p className="font-extrabold">{tr(locale, 'سجّل نتايج الماتشات', 'Enter the match results')}</p>
                 <p className="text-xs text-[#a4a6aa]">{tr(locale, `${scoredCount} من ${(matches ?? []).length} ماتش اتسجل.`, `${scoredCount} of ${(matches ?? []).length} matches scored.`)}</p>
@@ -268,7 +273,7 @@ export default async function MatchesPage({
               <div>
                 <p className="font-extrabold">{tr(locale, 'النقط بتتحسب لوحدها', 'Points are added automatically')}</p>
                 <p className="text-xs text-[#a4a6aa]">{tr(locale, 'من جدول النقط (نقط المركز + نقط الكيلز). مش بتضيف نقط بإيدك.', 'From the points table (placement points + kill points). You do not add points by hand.')}</p>
-                {stages.length > 1 && <p className="mt-1 text-xs font-bold text-[#e5ed43]">{tr(locale, 'مهم: الترتيب النهائي = مجموع نقط وكيلز كل المراحل (المرحلة الأولى + التانية).', 'Important: the final standing = total points and kills of all stages (stage 1 + stage 2).')}</p>}
+                {stages.length > 1 && <p className="mt-1 text-xs font-bold text-brand-accent">{tr(locale, 'مهم: الترتيب النهائي = مجموع نقط وكيلز كل المراحل (المرحلة الأولى + التانية).', 'Important: the final standing = total points and kills of all stages (stage 1 + stage 2).')}</p>}
               </div>
             </li>
             <li className="flex gap-3">
@@ -292,7 +297,7 @@ export default async function MatchesPage({
                     {allDone && advPreview && advPreview.length > 0 && (
                       <ul className="mt-2 flex flex-wrap gap-2" data-testid="advance-preview">
                         {advPreview.map((x, i) => (
-                          <li key={x.id} className="border border-[#e5ed43]/50 bg-[#12140a] px-2 py-1 text-xs"><span className="text-[#e5ed43]">{i + 1}.</span> {x.ign} <span className="text-[#a4a6aa]">· {x.pts} {tr(locale, 'نقطة', 'pts')} · {x.kills} {tr(locale, 'كيل', 'kills')}</span></li>
+                          <li key={x.id} className="border border-brand-accent/50 bg-[#12140a] px-2 py-1 text-xs"><span className="text-brand-accent">{i + 1}.</span> {x.ign} <span className="text-[#a4a6aa]">· {x.pts} {tr(locale, 'نقطة', 'pts')} · {x.kills} {tr(locale, 'كيل', 'kills')}</span></li>
                         ))}
                       </ul>
                     )}
@@ -418,7 +423,7 @@ export default async function MatchesPage({
               <option value="random">{tr(locale, 'عشوائي', 'Random')}</option>
             </select>
             <Btn tone="primary">{tr(locale, 'توليد الغرف من اللاعبين اللي عملوا تشيك إن', 'Seed rooms from checked-in players')}</Btn>
-            <button type="submit" name="auto" value="1" formNoValidate className="clip-btn border border-[#e5ed43]/60 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.1em] text-[#e5ed43] hover:bg-[#e5ed43]/10">{tr(locale, 'توزيع تلقائي على مجموعات', 'Auto-distribute into groups')}</button>
+            <button type="submit" name="auto" value="1" formNoValidate className="clip-btn border border-brand-accent/60 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.1em] text-brand-accent hover:bg-brand-accent/10">{tr(locale, 'توزيع تلقائي على مجموعات', 'Auto-distribute into groups')}</button>
           </form>
         }
       >

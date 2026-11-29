@@ -18,7 +18,7 @@ export function SectionHeader({ title, subtitle, actionLabel, actionHref }: Sect
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#e5ed43] hover:text-[#eef46b] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-accent hover:text-brand-hover transition-colors"
         >
           <span>{actionLabel}</span>
           <span aria-hidden="true">→</span>

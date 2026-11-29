@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { formatStartDate } from '@/lib/format';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -133,7 +134,7 @@ export default async function PlayPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href={base} className="inline-block text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">← {tr(locale, 'صفحة البطولة', 'Tournament page')}</Link>
+      <Link href={base} className="inline-block text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">← {tr(locale, 'صفحة البطولة', 'Tournament page')}</Link>
       <PageHero eyebrow={tr(locale, 'منطقة المشاركة', 'PLAYER ZONE')} title={locale === 'ar' ? t.title_ar : t.title_en}>
         <Pill on>{label(locale, t.status)}</Pill>
         <span className="ltr-isolate">{count ?? 0}/{t.max_participants || '∞'}</span>
@@ -146,7 +147,7 @@ export default async function PlayPage({
       <Card title={tr(locale, 'مشاركتي', 'My entry')}>
         {!user ? (
           <p className="text-sm text-[#a4a6aa]">
-            <Link className="font-bold text-[#e5ed43]" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link>{' '}
+            <Link className="font-bold text-brand-accent" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link>{' '}
             {tr(locale, 'عشان تسجل في البطولة.', 'to join this tournament.')}
           </p>
         ) : mine ? (
@@ -163,12 +164,12 @@ export default async function PlayPage({
                 <form action={playerCancel}><Hidden values={hid} /><Btn tone="danger">{tr(locale, 'إلغاء التسجيل', 'Cancel registration')}</Btn></form>
               )}
             </div>
-            {myRank && <p className="text-sm text-[#e5ed43]">{tr(locale, `ترتيبك: ${myRank}`, `Your rank: ${myRank}`)}</p>}
+            {myRank && <p className="text-sm text-brand-accent">{tr(locale, `ترتيبك: ${myRank}`, `Your rank: ${myRank}`)}</p>}
             {myRank && (
               <div className="flex flex-wrap items-center gap-2 border-t border-[#2b2d30] pt-3">
                 <span className="text-xs font-bold text-[#a4a6aa]">{tr(locale, 'كارت نتيجتك للمشاركة:', 'Your result card:')}</span>
-                <a className="border border-[#e5ed43] px-3 py-1.5 text-xs font-bold text-[#e5ed43]" href={`/api/card?t=${slug}&r=${mine.id}&size=story&dl=1`}>{tr(locale, 'ستوري', 'Story')}</a>
-                <a className="border border-[#e5ed43] px-3 py-1.5 text-xs font-bold text-[#e5ed43]" href={`/api/card?t=${slug}&r=${mine.id}&size=square&dl=1`}>{tr(locale, 'مربع', 'Square')}</a>
+                <a className="border border-brand-accent px-3 py-1.5 text-xs font-bold text-brand-accent" href={`/api/card?t=${slug}&r=${mine.id}&size=story&dl=1`}>{tr(locale, 'ستوري', 'Story')}</a>
+                <a className="border border-brand-accent px-3 py-1.5 text-xs font-bold text-brand-accent" href={`/api/card?t=${slug}&r=${mine.id}&size=square&dl=1`}>{tr(locale, 'مربع', 'Square')}</a>
                 <a className="text-xs text-[#a4a6aa] underline" target="_blank" rel="noreferrer" href={`/api/card?t=${slug}&r=${mine.id}&size=story`}>{tr(locale, 'معاينة', 'Preview')}</a>
               </div>
             )}
@@ -186,7 +187,7 @@ export default async function PlayPage({
           ) : (
             <p className="text-sm text-[#a4a6aa]">
               {tr(locale, 'قائد التيم بس هو اللي بيسجل. ', 'Only a team leader can register. ')}
-              <Link className="font-bold text-[#e5ed43]" href={`/${locale}/teams`}>{tr(locale, 'اعمل تيم أو شوف تيمك', 'Create or view your team')}</Link>
+              <Link className="font-bold text-brand-accent" href={`/${locale}/teams`}>{tr(locale, 'اعمل تيم أو شوف تيمك', 'Create or view your team')}</Link>
             </p>
           )
         ) : t.status === 'registration_open' ? (
@@ -201,13 +202,11 @@ export default async function PlayPage({
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           {t.contact_url && (
-            <a href={t.contact_url} target="_blank" rel="noreferrer" className="clip-chip inline-block border border-[#2b2d30] px-3 py-1.5 text-xs font-bold text-[#f4f4ed] hover:border-[#e5ed43]">
+            <a href={t.contact_url} target="_blank" rel="noreferrer" className="clip-chip inline-block border border-[#2b2d30] px-3 py-1.5 text-xs font-bold text-[#f4f4ed] hover:border-brand-accent">
               {t.contact_label || tr(locale, 'تواصل مع المنظمين', 'Contact organizers')}
             </a>
           )}
-          <a href="https://facebook.com/rageegcf" target="_blank" rel="noreferrer" className="clip-chip inline-block border border-[#2b2d30] px-3 py-1.5 text-xs font-bold text-[#f4f4ed] hover:border-[#e5ed43]">
-            Facebook
-          </a>
+          {BRAND.links.facebook && <a href={BRAND.links.facebook} target="_blank" rel="noreferrer" className="clip-chip inline-block border border-[#2b2d30] px-3 py-1.5 text-xs font-bold text-[#f4f4ed] hover:border-brand-accent">Facebook</a>}
         </div>
       </Card>
 
@@ -227,7 +226,7 @@ export default async function PlayPage({
             <tbody>
               {(stand ?? []).map((r) => (
                 <tr key={r.registration_id} className={`border-t border-[#2b2d30] text-center ${r.rank <= 3 ? `row-top${r.rank}` : ""}`}>
-                  <td className="py-2 text-start font-bold text-[#e5ed43]">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td>
+                  <td className="py-2 text-start font-bold text-brand-accent">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td>
                   <td className="text-start text-[#f4f4ed]">{r.ign}</td>
                   <td className="text-[#a4a6aa]">{r.total_kills}</td>
                   <td className="font-bold text-[#f4f4ed]">{Number(r.total_points)}</td>
@@ -271,7 +270,7 @@ export default async function PlayPage({
       {user && mine && finished && (
         <Card title={tr(locale, 'استلام الجائزة', 'Claim prize')}>
           {myClaim ? (
-            <p className="text-sm text-[#e5ed43]">{tr(locale, 'حالة المطالبة', 'Claim status')}: {label(locale, myClaim.status)}</p>
+            <p className="text-sm text-brand-accent">{tr(locale, 'حالة المطالبة', 'Claim status')}: {label(locale, myClaim.status)}</p>
           ) : (
             <form action={playerClaim} className="flex flex-wrap gap-2">
               <Hidden values={hid} />
@@ -295,7 +294,7 @@ export default async function PlayPage({
               {myIssues.map((i) => (
                 <li key={i.id} className="border border-[#2b2d30] p-2 text-[#a4a6aa]">
                   <strong className="text-[#f4f4ed]">{i.subject}</strong> <Pill on={i.status === 'resolved'}>{label(locale, i.status)}</Pill>
-                  {i.staff_reply && <span className="block text-[#e5ed43]">↳ {i.staff_reply}</span>}
+                  {i.staff_reply && <span className="block text-brand-accent">↳ {i.staff_reply}</span>}
                 </li>
               ))}
             </ul>

@@ -53,14 +53,14 @@ export function NotificationBell({ locale, userId }: { locale: 'ar' | 'en'; user
         onClick={() => { setOpen((v) => !v); if (!open) void load(); }}
         aria-label={t('الإشعارات', 'Notifications')}
         aria-expanded={open}
-        className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[#2b2d30] bg-[#151619] text-[#d6d7d2] hover:border-[#3a3d40] hover:text-[#e5ed43]"
+        className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[#2b2d30] bg-brand-surface text-[#d6d7d2] hover:border-[#3a3d40] hover:text-brand-accent"
       >
         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.7 21a2 2 0 01-3.4 0" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -end-1.5 -top-1.5 min-w-[18px] bg-[#e5ed43] px-1 text-center text-[10px] font-extrabold leading-[18px] text-[#0d0e10]">
+          <span className="absolute -end-1.5 -top-1.5 min-w-[18px] bg-brand-accent px-1 text-center text-[10px] font-extrabold leading-[18px] text-brand-bg">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -72,7 +72,7 @@ export function NotificationBell({ locale, userId }: { locale: 'ar' | 'en'; user
             <div className="flex items-center justify-between border-b border-[#2b2d30] px-4 py-3">
               <span className="text-sm font-extrabold text-[#f4f4ed]">{t('الإشعارات', 'Notifications')}</span>
               {unread > 0 && (
-                <button type="button" onClick={() => void markRead(null)} className="cursor-pointer text-xs font-bold text-[#e5ed43] hover:underline">
+                <button type="button" onClick={() => void markRead(null)} className="cursor-pointer text-xs font-bold text-brand-accent hover:underline">
                   {t('تعليم الكل كمقروء', 'Mark all read')}
                 </button>
               )}
@@ -86,7 +86,7 @@ export function NotificationBell({ locale, userId }: { locale: 'ar' | 'en'; user
                     key={n.id}
                     type="button"
                     onClick={() => openItem(n)}
-                    className={`flex w-full cursor-pointer gap-3 border-b border-[#1f2124] px-4 py-3 text-start hover:bg-[#1b1d20] ${n.read_at ? '' : 'bg-[#e5ed43]/[0.04]'}`}
+                    className={`flex w-full cursor-pointer gap-3 border-b border-[#1f2124] px-4 py-3 text-start hover:bg-brand-elevated ${n.read_at ? '' : 'bg-brand-accent/[0.04]'}`}
                   >
                     <span className="mt-1.5 h-2 w-2 shrink-0" style={{ background: n.read_at ? 'transparent' : kindTone(n.kind) }} />
                     <span className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export function NotificationBell({ locale, userId }: { locale: 'ar' | 'en'; user
                 ))
               )}
             </div>
-            <Link href={`/${locale}/notifications`} onClick={() => setOpen(false)} className="block px-4 py-3 text-center text-xs font-extrabold text-[#e5ed43] hover:bg-[#1b1d20]">
+            <Link href={`/${locale}/notifications`} onClick={() => setOpen(false)} className="block px-4 py-3 text-center text-xs font-extrabold text-brand-accent hover:bg-brand-elevated">
               {t('كل الإشعارات', 'View all notifications')}
             </Link>
           </div>

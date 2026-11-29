@@ -17,12 +17,12 @@ export default async function CreateTeamPage({ params, searchParams }: { params:
   const supabase = await getSupabaseServerClient();
   const user = await getCurrentUser();
   if (!supabase || !user) {
-    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-[#e5ed43]" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تعمل تيم.', 'to create a team.')}</div>;
+    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-brand-accent" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تعمل تيم.', 'to create a team.')}</div>;
   }
   const { data: game } = await supabase.from('games').select('id,name_en,name_ar').order('created_at').limit(1).maybeSingle();
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href={`/${locale}/teams`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">← {tr(locale, 'تيماتي', 'My teams')}</Link>
+      <Link href={`/${locale}/teams`} className="text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">← {tr(locale, 'تيماتي', 'My teams')}</Link>
       <PageHero eyebrow={tr(locale, 'تيم جديد', 'NEW TEAM')} title={tr(locale, 'إنشاء تيم', 'Create team')} compact />
       <Flash ok={sp.ok} err={sp.err} />
       <form action={createTeamFull} className="space-y-4">

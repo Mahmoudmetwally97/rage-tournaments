@@ -24,7 +24,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
   const supabase = await getSupabaseServerClient();
   const user = await getCurrentUser();
   if (!supabase || !user) {
-    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-[#e5ed43]" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تشوف إشعاراتك.', 'to see your notifications.')}</div>;
+    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-brand-accent" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تشوف إشعاراتك.', 'to see your notifications.')}</div>;
   }
   await supabase.rpc('sync_my_notifications');
   const { data } = await supabase
@@ -42,7 +42,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
         right={unread > 0 ? (
           <form action={markAll}>
             <input type="hidden" name="locale" value={locale} />
-            <button type="submit" className="cursor-pointer text-xs font-extrabold text-[#e5ed43] hover:underline">{tr(locale, 'تعليم الكل كمقروء', 'Mark all read')}</button>
+            <button type="submit" className="cursor-pointer text-xs font-extrabold text-brand-accent hover:underline">{tr(locale, 'تعليم الكل كمقروء', 'Mark all read')}</button>
           </form>
         ) : undefined}
         title={tr(locale, `${unread} غير مقروء`, `${unread} unread`)}
@@ -65,7 +65,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
                   </div>
                 </div>
               );
-              return <li key={n.id}>{n.link ? <Link href={`/${locale}${n.link}`} className="block hover:bg-[#151619]">{inner}</Link> : inner}</li>;
+              return <li key={n.id}>{n.link ? <Link href={`/${locale}${n.link}`} className="block hover:bg-brand-surface">{inner}</Link> : inner}</li>;
             })}
           </ul>
         )}

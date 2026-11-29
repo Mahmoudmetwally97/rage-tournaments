@@ -63,7 +63,7 @@ export function MatchTable({ matches, locale, slug }: { matches: TableMatch[]; l
               {m.groupName} <span className="text-[#6f7276]">·</span> {ar ? 'راوند' : 'Round'} {m.round}
             </p>
             <p className="text-[11px] font-bold text-[#a4a6aa] ltr-isolate">
-              <span className={locked ? 'text-[#e5ed43]' : 'text-[#6f7276]'}>{scored}/{m.players.length}</span>
+              <span className={locked ? 'text-brand-accent' : 'text-[#6f7276]'}>{scored}/{m.players.length}</span>
             </p>
           </div>
         );
@@ -81,7 +81,7 @@ export function MatchTable({ matches, locale, slug }: { matches: TableMatch[]; l
               <td className="px-2 py-1.5">
                 <input name={`kills_${p.regId}`} type="number" min={0} defaultValue={p.kills} disabled={locked} className={`${inputCls} !py-1 !w-16 text-center`} aria-label={ar ? 'كيلز' : 'Kills'} />
               </td>
-              <td className="px-3 py-1.5 text-sm text-[#e5ed43] ltr-isolate">{p.points === '' ? '-' : p.points}</td>
+              <td className="px-3 py-1.5 text-sm text-brand-accent ltr-isolate">{p.points === '' ? '-' : p.points}</td>
             </tr>
           );
         });

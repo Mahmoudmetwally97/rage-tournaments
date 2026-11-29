@@ -25,7 +25,7 @@ export default async function AdminTournamentLayout({
   const shown = level === 'manager' ? tabs : tabs.filter(([h]) => /\/(participants|matches|support)$/.test(h));
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href={`/${locale}/admin`} className="inline-block text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">
+      <Link href={`/${locale}/admin`} className="inline-block text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">
         ← {tr(locale, 'لوحة الإدارة', 'Admin')}
       </Link>
       <PageHero compact coverUrl={tournament!.cover_image_url} eyebrow={tr(locale, 'لوحة الإدارة', 'ADMIN CONSOLE')} title={locale === 'ar' ? tournament!.title_ar : tournament!.title_en}>
@@ -37,7 +37,7 @@ export default async function AdminTournamentLayout({
           <Link
             key={href}
             href={href}
-            className="shrink-0 whitespace-nowrap border border-[#2b2d30] bg-[#151619] px-4 py-2 text-sm font-bold text-[#a4a6aa] hover:bg-[#1b1d20] hover:text-[#f4f4ed]"
+            className="shrink-0 whitespace-nowrap border border-[#2b2d30] bg-brand-surface px-4 py-2 text-sm font-bold text-[#a4a6aa] hover:bg-brand-elevated hover:text-[#f4f4ed]"
           >
             {label}
           </Link>

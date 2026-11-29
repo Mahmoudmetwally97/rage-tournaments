@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import type { Metadata } from 'next';
 
 export function siteUrl(): string {
@@ -10,7 +11,7 @@ export function siteUrl(): string {
   return host ? `https://${host}` : 'http://localhost:3000';
 }
 
-export const DEFAULT_OG_IMAGE = '/brand/og-default.jpg';
+export const DEFAULT_OG_IMAGE = BRAND.images.og;
 
 export function buildMeta(opts: {
   title: string;
@@ -27,7 +28,7 @@ export function buildMeta(opts: {
     alternates: { canonical: opts.path },
     openGraph: {
       type: 'website',
-      siteName: 'RAGE TOURNAMENTS',
+      siteName: BRAND.name,
       title: opts.title,
       description: opts.description,
       url: opts.path,

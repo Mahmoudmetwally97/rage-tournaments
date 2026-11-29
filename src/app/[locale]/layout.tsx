@@ -6,6 +6,7 @@ import { MotionProvider } from '@/components/motion/MotionProvider';
 import { NavProgress } from '@/components/motion/NavProgress';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { BRAND, brandCss } from '@/brand';
 
 const cairo = Cairo({ subsets: ['arabic', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-arabic' });
 const changa = Changa({ subsets: ['arabic', 'latin'], weight: ['600', '800'], variable: '--font-arabic-display' });
@@ -33,7 +34,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} className={fontClass}>
-      <body className={`${baseFont} min-h-screen flex flex-col bg-[#0d0e10] text-[#f4f4ed]`}>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: brandCss() }} />
+      </head>
+      <body className={`${baseFont} min-h-screen flex flex-col bg-brand-bg text-[#f4f4ed]`}>
         <MotionProvider>
           <ScrollProgress />
           <NavProgress />

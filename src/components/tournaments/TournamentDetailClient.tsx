@@ -1,4 +1,5 @@
 'use client';
+import { BRAND } from '@/brand';
 
 import React, { useState } from 'react';
 import { formatStartDate, ctaFor, ctaHref, statusBadge, primaryAction, formatLabel, qualifiesLabel } from '@/lib/format';
@@ -43,7 +44,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
       setError(locale === 'ar' ? 'يجب الموافقة على القوانين' : 'You must accept the tournament rules');
       return;
     }
-    const randomCode = `RAGE-${Math.floor(1000 + Math.random() * 9000)}`;
+    const randomCode = `${BRAND.codePrefix}-${Math.floor(1000 + Math.random() * 9000)}`;
     setRegCode(randomCode);
   }
 
@@ -53,12 +54,12 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Tournament Cover / Hero */}
-      <section className="clip-card hero-slash relative mb-8 flex min-h-[380px] flex-col justify-end overflow-hidden rounded-none bg-[#0d0e10] p-6 sm:min-h-[460px] sm:p-10 lg:min-h-[520px]">
+      <section className="clip-card hero-slash relative mb-8 flex min-h-[380px] flex-col justify-end overflow-hidden rounded-none bg-brand-bg p-6 sm:min-h-[460px] sm:p-10 lg:min-h-[520px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={tournament.coverUrl || "/brand/rage-characters.png"} alt="" className={`absolute inset-0 h-full w-full object-cover ${tournament.coverUrl ? "object-center opacity-80" : "object-[62%_18%] opacity-70"}`} />
-        <div className={`absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[#0d0e10] to-[#0d0e10]/10 ${tournament.coverUrl ? 'via-[#0d0e10]/60 sm:via-[#0d0e10]/75' : 'via-[#0d0e10]/85'}`} />
-        <div className={`absolute inset-0 bg-gradient-to-t from-[#0d0e10] to-transparent sm:hidden ${tournament.coverUrl ? 'via-[#0d0e10]/45' : 'via-[#0d0e10]/80'}`} />
-        <div className="absolute inset-x-0 top-0 h-1 bg-[#e5ed43]" />
+        <img src={tournament.coverUrl || BRAND.images.cover} alt="" className={`absolute inset-0 h-full w-full object-cover ${tournament.coverUrl ? "object-center opacity-80" : "object-[62%_18%] opacity-70"}`} />
+        <div className={`absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-brand-bg to-brand-bg/10 ${tournament.coverUrl ? 'via-brand-bg/60 sm:via-brand-bg/75' : 'via-brand-bg/85'}`} />
+        <div className={`absolute inset-0 bg-gradient-to-t from-brand-bg to-transparent sm:hidden ${tournament.coverUrl ? 'via-brand-bg/45' : 'via-brand-bg/80'}`} />
+        <div className="absolute inset-x-0 top-0 h-1 bg-brand-accent" />
         <div className="relative">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <StatusBadge variant={heroBadge.variant} pulse={heroBadge.pulse} className="!px-3.5 !py-1.5 !text-sm !font-extrabold">
@@ -68,7 +69,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             {tournament.competitionType === 'solo' ? dict.tournament.solo : dict.tournament.team}
           </StatusBadge>
           <StatusBadge>{dict.tournament.free}</StatusBadge>
-          <span className="text-xs font-extrabold text-[#e5ed43]">{game}</span>
+          <span className="text-xs font-extrabold text-brand-accent">{game}</span>
         </div>
 
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -93,14 +94,14 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             {action.href ? (
               <a
                 href={action.href}
-                className="clip-btn btn-shine inline-flex w-full items-center justify-center bg-[#e5ed43] px-8 py-3.5 text-base font-extrabold text-[#0d0e10] sm:w-auto"
+                className="clip-btn btn-shine inline-flex w-full items-center justify-center bg-brand-accent px-8 py-3.5 text-base font-extrabold text-brand-bg sm:w-auto"
               >
                 {action.label}
               </a>
             ) : (
               <span
                 aria-disabled="true"
-                className="clip-btn inline-flex w-full cursor-not-allowed items-center justify-center border border-[#2b2d30] bg-[#1b1d20]/90 px-8 py-3.5 text-base font-extrabold text-[#a4a6aa] sm:w-auto"
+                className="clip-btn inline-flex w-full cursor-not-allowed items-center justify-center border border-[#2b2d30] bg-brand-elevated/90 px-8 py-3.5 text-base font-extrabold text-[#a4a6aa] sm:w-auto"
               >
                 {action.label}
               </span>
@@ -128,8 +129,8 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             onClick={() => setActiveTab(key)}
             className={`rounded-none px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
               activeTab === key
-                ? 'bg-[#e5ed43] text-[#0d0e10]'
-                : 'bg-[#151619] text-[#a4a6aa] hover:bg-[#1b1d20] hover:text-[#f4f4ed]'
+                ? 'bg-brand-accent text-brand-bg'
+                : 'bg-brand-surface text-[#a4a6aa] hover:bg-brand-elevated hover:text-[#f4f4ed]'
             }`}
           >
             {dict.tournament.tabs[key]}
@@ -142,22 +143,22 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
         role="tabpanel"
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        className="rounded-none border border-[#2b2d30] bg-[#151619] p-6"
+        className="rounded-none border border-[#2b2d30] bg-brand-surface p-6"
       >
         {activeTab === 'overview' && (<div className="space-y-6">
           {tournament.status === 'completed' && tournament.sampleParticipants.length > 0 && (
             <FinalResults rows={tournament.sampleParticipants} locale={locale} slug={tournament.slug} />
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-            <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
+            <div className="rounded-none border border-[#2b2d30] bg-brand-bg p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.game}</div>
               <div className="mt-1 font-extrabold text-[#f4f4ed]">{game}</div>
             </div>
-            <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
+            <div className="rounded-none border border-[#2b2d30] bg-brand-bg p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.format}</div>
               <div className="mt-1 font-extrabold text-[#f4f4ed]">{tournament.formatRaw ? formatLabel(tournament.formatRaw, locale === 'ar') : tournament.formatLabel}</div>
             </div>
-            <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
+            <div className="rounded-none border border-[#2b2d30] bg-brand-bg p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.slots}</div>
               <div className="mt-1 font-extrabold text-[#f4f4ed] ltr-isolate">
                 {tournament.maxParticipants > 0
@@ -165,29 +166,29 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
                   : `${tournament.registeredCount} / ${dict.tournament.unlimited}`}
               </div>
             </div>
-            <div className="rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4">
+            <div className="rounded-none border border-[#2b2d30] bg-brand-bg p-4">
               <div className="text-xs text-[#6f7276]">{dict.tournament.startsAt}</div>
               <div className="mt-1 font-bold text-[#f4f4ed]">{formattedDate}</div>
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="clip-card border border-[#2b2d30] bg-[#0d0e10] p-4">
-              <div className="text-xs font-extrabold tracking-widest text-[#e5ed43]">{locale === 'ar' ? 'التسجيل' : 'REGISTRATION'}</div>
+            <div className="clip-card border border-[#2b2d30] bg-brand-bg p-4">
+              <div className="text-xs font-extrabold tracking-widest text-brand-accent">{locale === 'ar' ? 'التسجيل' : 'REGISTRATION'}</div>
               <div className="mt-2 text-sm font-bold text-[#f4f4ed] ltr-isolate">{tournament.registeredCount} / {tournament.maxParticipants || '∞'}</div>
-              <div className="mt-2 h-2 w-full bg-[#23252a]"><div className="h-full bg-[#e5ed43]" style={{ width: `${tournament.maxParticipants ? Math.min(100, (100 * tournament.registeredCount) / tournament.maxParticipants) : 0}%` }} /></div>
+              <div className="mt-2 h-2 w-full bg-[#23252a]"><div className="h-full bg-brand-accent" style={{ width: `${tournament.maxParticipants ? Math.min(100, (100 * tournament.registeredCount) / tournament.maxParticipants) : 0}%` }} /></div>
             </div>
-            <div className="clip-card border border-[#2b2d30] bg-[#0d0e10] p-4">
-              <div className="text-xs font-extrabold tracking-widest text-[#e5ed43]">{locale === 'ar' ? 'الجوائز' : 'PRIZES'}</div>
+            <div className="clip-card border border-[#2b2d30] bg-brand-bg p-4">
+              <div className="text-xs font-extrabold tracking-widest text-brand-accent">{locale === 'ar' ? 'الجوائز' : 'PRIZES'}</div>
               <p className="mt-2 text-sm text-[#a4a6aa]">{(locale === 'ar' ? tournament.prizeConfirmedAr : tournament.prizeConfirmedEn) || (locale === 'ar' ? 'الجوائز تُعلن لاحقاً' : 'Prizes to be announced')}</p>
             </div>
-            <div className="clip-card border border-[#2b2d30] bg-[#0d0e10] p-4">
-              <div className="text-xs font-extrabold tracking-widest text-[#e5ed43]">{locale === 'ar' ? 'القواعد والتواصل' : 'RULES AND CONTACT'}</div>
+            <div className="clip-card border border-[#2b2d30] bg-brand-bg p-4">
+              <div className="text-xs font-extrabold tracking-widest text-brand-accent">{locale === 'ar' ? 'القواعد والتواصل' : 'RULES AND CONTACT'}</div>
               <p className="mt-2 text-sm text-[#a4a6aa]">{locale === 'ar' ? 'اقرأ القواعد كاملة في تبويب القواعد.' : 'Read the full rules in the Rules tab.'}</p>
-              <a href="https://discord.gg/kByUSDBPF" target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-extrabold text-[#e5ed43] underline">RAGE Discord</a>
+              {BRAND.links.discord && <a href={BRAND.links.discord} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-extrabold text-brand-accent underline">{BRAND.wordmark} Discord</a>}
             </div>
           </div>
           <div>
-            <div className="mb-3 text-xs font-extrabold tracking-widest text-[#e5ed43]">{locale === 'ar' ? 'مسار البطولة' : 'TOURNAMENT PATH'}</div>
+            <div className="mb-3 text-xs font-extrabold tracking-widest text-brand-accent">{locale === 'ar' ? 'مسار البطولة' : 'TOURNAMENT PATH'}</div>
             <BracketTree stages={tournament.stages} locale={locale} />
           </div></div>
         )}
@@ -206,10 +207,10 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             {tournament.stages.map((st) => (
               <div
                 key={st.order}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#2b2d30] bg-brand-bg p-4 text-sm"
               >
                 <div>
-                  <span className="font-extrabold text-[#e5ed43] ltr-isolate">Stage {st.order}: </span>
+                  <span className="font-extrabold text-brand-accent ltr-isolate">Stage {st.order}: </span>
                   <span className="font-bold text-[#f4f4ed]">{locale === 'ar' ? st.nameAr : st.nameEn}</span>
                 </div>
                 <div className="text-xs font-semibold text-[#a4a6aa] ltr-isolate">
@@ -225,7 +226,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             {tournament.sampleParticipants.map((p) => (
               <div
                 key={p.code}
-                className="flex items-center justify-between gap-3 rounded-none border border-[#2b2d30] bg-[#0d0e10] p-4"
+                className="flex items-center justify-between gap-3 rounded-none border border-[#2b2d30] bg-brand-bg p-4"
               >
                 <div>
                   <div className="font-extrabold text-[#f4f4ed] ltr-isolate">{p.ign}</div>
@@ -249,7 +250,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
           aria-labelledby="reg-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
         >
-          <div className="w-full max-w-md rounded-none border border-[#2b2d30] bg-[#151619] p-6">
+          <div className="w-full max-w-md rounded-none border border-[#2b2d30] bg-brand-surface p-6">
             <h2 id="reg-modal-title" className="mb-2 text-xl font-extrabold text-[#f4f4ed]">
               {regCode ? dict.tournament.successTitle : dict.tournament.registerModalTitle}
             </h2>
@@ -257,7 +258,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
             {regCode ? (
               <div className="space-y-4 py-4 text-center">
                 <p className="text-sm text-[#a4a6aa]">{dict.tournament.successCode}</p>
-                <div className="rounded-none border border-dashed border-[#FFB938] bg-[#FFB938]/10 p-4 text-2xl font-extrabold text-[#FFB938] ltr-isolate">
+                <div className="rounded-none border border-dashed border-brand-gold bg-brand-gold/10 p-4 text-2xl font-extrabold text-brand-gold ltr-isolate">
                   {regCode}
                 </div>
                 <Button onClick={() => setModalOpen(false)} className="w-full">
@@ -279,8 +280,8 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
                     type="text"
                     value={ign}
                     onChange={(e) => setIgn(e.target.value)}
-                    placeholder="[EG]ProSniper"
-                    className="w-full rounded-none border border-[#2b2d30] bg-[#0d0e10] px-3.5 py-2.5 text-sm text-[#f4f4ed] focus:border-[#e5ed43] focus:outline-none ltr-isolate"
+                    placeholder={BRAND.ignPlaceholder}
+                    className="w-full rounded-none border border-[#2b2d30] bg-brand-bg px-3.5 py-2.5 text-sm text-[#f4f4ed] focus:border-brand-accent focus:outline-none ltr-isolate"
                     required
                   />
                   <p className="mt-1 text-xs text-[#6f7276]">{dict.tournament.ignHelper}</p>
@@ -291,7 +292,7 @@ export function TournamentDetailClient({ tournament, locale, dict }: Props) {
                     type="checkbox"
                     checked={agreed}
                     onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5 accent-[#e5ed43]"
+                    className="mt-0.5 accent-brand-accent"
                   />
                   <span>{dict.tournament.agreeRules}</span>
                 </label>

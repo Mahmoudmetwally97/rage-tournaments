@@ -46,7 +46,7 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-extrabold text-[#f4f4ed]">{ar ? 'البراكت' : 'Bracket'}</h2>
         {data.published ? (
-          live && <span className="flex items-center gap-2 text-[11px] font-extrabold tracking-widest text-[#e5ed43]"><span className="live-dot inline-block h-2 w-2 rounded-full bg-[#e5ed43]" />{ar ? 'تحديث مباشر' : 'LIVE'}</span>
+          live && <span className="flex items-center gap-2 text-[11px] font-extrabold tracking-widest text-brand-accent"><span className="live-dot inline-block h-2 w-2 rounded-full bg-brand-accent" />{ar ? 'تحديث مباشر' : 'LIVE'}</span>
         ) : (
           <span className="border border-[#f59e0b]/60 px-2 py-0.5 text-[11px] font-extrabold tracking-widest text-[#f59e0b]">{ar ? 'مسودة: انت بس اللي شايفها' : 'DRAFT: only admins can see this'}</span>
         )}
@@ -56,7 +56,7 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
         <div className="flex min-w-max items-start gap-6">
           {stages.map((s, si) => (
             <div key={s.order} className="w-[260px] shrink-0">
-              <div className="mb-2 flex items-center justify-between text-[10px] font-extrabold tracking-widest text-[#e5ed43]">
+              <div className="mb-2 flex items-center justify-between text-[10px] font-extrabold tracking-widest text-brand-accent">
                 <span>{ar ? 'مرحلة' : 'STAGE'} {s.order} · {ar ? s.name_ar : s.name_en}</span>
                 {si < stages.length - 1 && <span className="text-[#a4a6aa]">→ {ruleLabel(s)}</span>}
               </div>
@@ -65,11 +65,11 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
                   <div key={g.name} className="clip-card border border-[#2b2d30] bg-[#101113] p-3">
                     <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-[#f4f4ed]">
                       <span>{groupLabel(g.name, ar)}</span>
-                      <span className={`text-[10px] ${g.status === 'live' ? 'text-[#34d399]' : g.status === 'completed' ? 'text-[#e5ed43]' : 'text-[#6f7276]'}`}>{g.status === 'live' ? (ar ? 'مباشر' : 'LIVE') : g.status === 'completed' ? (ar ? 'انتهت' : 'DONE') : (ar ? 'لم تبدأ' : 'PENDING')}</span>
+                      <span className={`text-[10px] ${g.status === 'live' ? 'text-[#34d399]' : g.status === 'completed' ? 'text-brand-accent' : 'text-[#6f7276]'}`}>{g.status === 'live' ? (ar ? 'مباشر' : 'LIVE') : g.status === 'completed' ? (ar ? 'انتهت' : 'DONE') : (ar ? 'لم تبدأ' : 'PENDING')}</span>
                     </div>
                     <ul className="space-y-1">
                       {g.players.map((p, i) => (
-                        <li key={i} className={`flex items-center justify-between gap-2 text-[13px] ${p.qualified ? 'font-extrabold text-[#e5ed43]' : 'text-[#c9cacd]'}`}>
+                        <li key={i} className={`flex items-center justify-between gap-2 text-[13px] ${p.qualified ? 'font-extrabold text-brand-accent' : 'text-[#c9cacd]'}`}>
                           <span className="min-w-0 truncate">{p.qualified ? '▸ ' : ''}{p.name}</span>
                           <span className="ltr-isolate shrink-0 text-[11px] text-[#a4a6aa]">{p.scored ? `${p.points} pts` : ''}</span>
                         </li>

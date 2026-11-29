@@ -26,7 +26,7 @@ export default async function TeamsPage({
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <p className="text-sm text-[#a4a6aa]">
-          <Link className="font-bold text-[#e5ed43]" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تشوف تيماتك.', 'to see your teams.')}
+          <Link className="font-bold text-brand-accent" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تشوف تيماتك.', 'to see your teams.')}
         </p>
       </div>
     );
@@ -65,7 +65,7 @@ export default async function TeamsPage({
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-[#a4a6aa]"><span className="text-[#f4f4ed]">{teams.length}</span> {tr(locale, 'تيم', teams.length === 1 ? 'team' : 'teams')}</p>
-        <Link href={`/${locale}/teams/create`} className="clip-btn bg-[#e5ed43] px-4 py-2 text-sm font-extrabold text-[#0d0e10] hover:bg-[#eef46b]">+ {tr(locale, 'إنشاء تيم', 'Create team')}</Link>
+        <Link href={`/${locale}/teams/create`} className="clip-btn bg-brand-accent px-4 py-2 text-sm font-extrabold text-brand-bg hover:bg-brand-hover">+ {tr(locale, 'إنشاء تيم', 'Create team')}</Link>
       </div>
 
       {teams.length === 0 ? (

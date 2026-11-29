@@ -47,7 +47,7 @@ export default async function PlayerDashboardPage({
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       {/* Player Summary Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-none border border-[#2b2d30] bg-[#151619] p-6 sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-none border border-[#2b2d30] bg-brand-surface p-6 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold text-[#f4f4ed] sm:text-3xl">
             {profile ? (locale === 'ar' ? `أهلاً ${profile.username}` : `Welcome ${profile.username}`) : dict.dashboard.title}
@@ -68,14 +68,14 @@ export default async function PlayerDashboardPage({
           {isOrganizer && (
             <Link
               href={`/${locale}/admin`}
-              className="rounded-none border border-[#e5ed43] px-5 py-2.5 text-center text-sm font-extrabold text-[#e5ed43] hover:bg-[#e5ed43]/10"
+              className="rounded-none border border-brand-accent px-5 py-2.5 text-center text-sm font-extrabold text-brand-accent hover:bg-brand-accent/10"
             >
               {locale === 'ar' ? 'لوحة الإدارة' : 'Admin console'}
             </Link>
           )}
           <Link
             href={`/${locale}/tournaments`}
-            className="rounded-none bg-[#e5ed43] px-5 py-2.5 text-center text-sm font-extrabold text-[#0d0e10] hover:bg-[#eef46b]"
+            className="rounded-none bg-brand-accent px-5 py-2.5 text-center text-sm font-extrabold text-brand-bg hover:bg-brand-hover"
           >
             {dict.dashboard.browseAction}
           </Link>
@@ -97,7 +97,7 @@ export default async function PlayerDashboardPage({
                   <StatusBadge variant="open">{label(locale, r.status)}</StatusBadge>
                 </div>
                 <p className="mb-4 text-xs text-[#a4a6aa]">{r.ign}</p>
-                <Link href={`/${locale}/tournaments/${r.slug}/play`} className="clip-btn btn-shine inline-block bg-[#e5ed43] px-5 py-2 text-sm font-extrabold text-[#121408]">
+                <Link href={`/${locale}/tournaments/${r.slug}/play`} className="clip-btn btn-shine inline-block bg-brand-accent px-5 py-2 text-sm font-extrabold text-brand-ink">
                   {locale === 'ar' ? 'افتح لوحتي' : 'Open my panel'}
                 </Link>
               </div>

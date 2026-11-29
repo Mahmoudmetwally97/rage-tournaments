@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { ImageResponse } from 'next/og';
 import { sbSelect } from '@/lib/supabase/rest';
 
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
   if (cairo) fonts.push({ name: 'Cairo', data: cairo, weight: 800, style: 'normal' });
 
   const W = 1080, H = size === 'story' ? 1920 : 1080;
-    const accent = me.rank === 1 ? '#FFB938' : me.rank === 2 ? '#D6D9E0' : me.rank === 3 ? '#E5A970' : '#e5ed43';
+    const accent = me.rank === 1 ? BRAND.colors.gold : me.rank === 2 ? '#D6D9E0' : me.rank === 3 ? '#E5A970' : BRAND.colors.accent;
   const isAr = /[\u0600-\u06FF]/.test(me.ign);
   const final = t.status === 'completed';
   const ff = 'Barlow, Cairo, sans-serif';
@@ -49,11 +50,11 @@ export async function GET(req: Request) {
 
   const img = new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#0d0e10', color: '#f4f4ed', fontFamily: ff, padding: 80, paddingRight: 80, position: 'relative', overflow: 'hidden' }}>
+      <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: BRAND.colors.bg, color: '#f4f4ed', fontFamily: ff, padding: 80, paddingRight: 80, position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -60, right: 70, width: 44, height: size === 'story' ? 820 : 520, background: accent, transform: 'skewX(-18deg)', opacity: 0.95, display: 'flex' }} />
         <div style={{ position: 'absolute', top: -60, right: -10, width: 16, height: size === 'story' ? 820 : 520, background: accent, transform: 'skewX(-18deg)', opacity: 0.35, display: 'flex' }} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 40, letterSpacing: 10, color: '#e5ed43', display: 'flex' }}>RAGE TOURNAMENTS</div>
+          <div style={{ fontSize: 40, letterSpacing: 10, color: BRAND.colors.accent, display: 'flex' }}>{BRAND.name}</div>
           <div style={{ fontSize: 44, color: '#a4a6aa', marginTop: 14, display: 'flex', maxWidth: 800 }}>{t.title_en.toUpperCase()}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -72,6 +73,6 @@ export async function GET(req: Request) {
   );
   const headers = new Headers(img.headers);
   headers.set('Cache-Control', 'public, max-age=60, s-maxage=60');
-  if (dl) headers.set('Content-Disposition', `attachment; filename="rage-${slug}-card-${size}.png"`);
+  if (dl) headers.set('Content-Disposition', `attachment; filename="${BRAND.id}-${slug}-card-${size}.png"`);
   return new Response(img.body, { headers });
 }

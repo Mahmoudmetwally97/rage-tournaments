@@ -51,11 +51,11 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
             key={r.id}
             data-room-id={r.id}
             data-testid={`room-${r.name}`}
-            className={`clip-card room-zone min-h-[120px] border p-3 transition-colors ${over === r.id && !r.locked ? 'room-over border-[#e5ed43] bg-[#e5ed43]/10' : 'border-[#2b2d30] bg-[#101113]'}`}
+            className={`clip-card room-zone min-h-[120px] border p-3 transition-colors ${over === r.id && !r.locked ? 'room-over border-brand-accent bg-brand-accent/10' : 'border-[#2b2d30] bg-[#101113]'}`}
           >
             <div className="mb-2 flex items-center justify-between text-xs font-extrabold">
               <span className="text-[#f4f4ed]">{r.name}</span>
-              <span className="ltr-isolate text-[#e5ed43]">{r.players.length}/{roomSize}{r.locked ? ' 🔒' : ''}</span>
+              <span className="ltr-isolate text-brand-accent">{r.players.length}/{roomSize}{r.locked ? ' 🔒' : ''}</span>
             </div>
             <div className="space-y-1.5">
               {r.players.map((p) => (
@@ -84,7 +84,7 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
                   }}
                   onPointerCancel={() => { dragRef.current = null; setDrag(null); setOver(null); }}
                   style={{ touchAction: r.locked ? 'auto' : 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
-                  className={`clip-chip chip-in flex items-center gap-2 border border-[#2b2d30] bg-[#1b1d20] px-2 py-1.5 text-sm font-bold text-[#f4f4ed] ${r.locked ? '' : 'cursor-grab active:cursor-grabbing'} ${drag?.id === p.id ? 'opacity-40 chip-lifted' : ''}`}
+                  className={`clip-chip chip-in flex items-center gap-2 border border-[#2b2d30] bg-brand-elevated px-2 py-1.5 text-sm font-bold text-[#f4f4ed] ${r.locked ? '' : 'cursor-grab active:cursor-grabbing'} ${drag?.id === p.id ? 'opacity-40 chip-lifted' : ''}`}
                 >
                   {!r.locked && <span aria-hidden className="text-[#6f7276]">⋮⋮</span>}
                   <span className="min-w-0 flex-1 truncate">{p.ign}</span>
@@ -93,7 +93,7 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
                       aria-label={ar ? 'نقل إلى' : 'Move to'}
                       value=""
                       onChange={(e) => e.target.value && move(p.id, e.target.value)}
-                      className="max-w-[90px] border border-[#2b2d30] bg-[#0d0e10] px-1 py-0.5 text-[11px] text-[#a4a6aa]"
+                      className="max-w-[90px] border border-[#2b2d30] bg-brand-bg px-1 py-0.5 text-[11px] text-[#a4a6aa]"
                     >
                       <option value="">{ar ? 'نقل' : 'Move'}</option>
                       {rooms.filter((x) => x.id !== r.id && !x.locked).map((x) => (
@@ -112,7 +112,7 @@ export function RoomBoard({ rooms, roomSize, slug, locale }: { rooms: BoardRoom[
         ))}
       </div>
       {drag && (
-        <div style={{ position: 'fixed', left: drag.x + 8, top: drag.y + 8, pointerEvents: 'none', zIndex: 60 }} className="clip-chip drag-ghost bg-[#e5ed43] px-3 py-1.5 text-sm font-extrabold text-[#121408]">
+        <div style={{ position: 'fixed', left: drag.x + 8, top: drag.y + 8, pointerEvents: 'none', zIndex: 60 }} className="clip-chip drag-ghost bg-brand-accent px-3 py-1.5 text-sm font-extrabold text-brand-ink">
           {drag.ign}
         </div>
       )}

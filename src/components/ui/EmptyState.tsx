@@ -10,8 +10,8 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-[#2b2d30] bg-[#151619] px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#2b2d30] bg-[#1b1d20] text-[#a4a6aa]">
+    <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-[#2b2d30] bg-brand-surface px-6 py-12 text-center">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#2b2d30] bg-brand-elevated text-[#a4a6aa]">
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
         </svg>

@@ -41,7 +41,7 @@ export default async function TeamProfilePage({ params, searchParams }: { params
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href={`/${locale}/teams`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">← {tr(locale, 'تيماتي', 'My teams')}</Link>
+      <Link href={`/${locale}/teams`} className="text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">← {tr(locale, 'تيماتي', 'My teams')}</Link>
       <Flash ok={sp.ok} err={sp.err} />
       <section className="clip-card overflow-hidden border border-[#2b2d30] bg-[#101113]">
         <div className="relative h-36 bg-[#16171a] sm:h-48">
@@ -56,11 +56,11 @@ export default async function TeamProfilePage({ params, searchParams }: { params
           <div className="min-w-0 flex-1 pb-1">
             <h1 className="truncate text-2xl font-extrabold text-[#f4f4ed] sm:text-3xl">{team.name}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold text-[#a4a6aa]">
-              <span className="ltr-isolate text-[#e5ed43]">[{team.tag}]</span>
+              <span className="ltr-isolate text-brand-accent">[{team.tag}]</span>
               <span>{locale === 'ar' ? team.game_name_ar : team.game_name_en}</span>
               {team.country && <span>{flag(team.country)} {countryName(team.country, locale)}</span>}
               <span>{team.member_count} {tr(locale, 'عضو', 'members')}</span>
-              <span>{tr(locale, 'القائد:', 'Leader:')} <Link className="text-[#f4f4ed] hover:text-[#e5ed43]" href={`/${locale}/u/${team.captain_username}`}>{team.captain_username}</Link></span>
+              <span>{tr(locale, 'القائد:', 'Leader:')} <Link className="text-[#f4f4ed] hover:text-brand-accent" href={`/${locale}/u/${team.captain_username}`}>{team.captain_username}</Link></span>
             </p>
           </div>
         </div>
@@ -78,7 +78,7 @@ export default async function TeamProfilePage({ params, searchParams }: { params
             <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span className="flex items-center gap-2 text-[#f4f4ed]">
                 <TeamLogo src={avatars.get(m.user_id) ?? m.avatar_url} tag={m.username} size={28} />
-                <Link href={`/${locale}/u/${m.username}`} className="hover:text-[#e5ed43]">{m.username}</Link>
+                <Link href={`/${locale}/u/${m.username}`} className="hover:text-brand-accent">{m.username}</Link>
                 {m.user_id === team.captain_id && <Pill on>{tr(locale, 'القائد', 'Leader')}</Pill>}
                 {m.invite_status === 'pending' && <Pill>{tr(locale, 'دعوة معلقة', 'Invite pending')}</Pill>}
               </span>

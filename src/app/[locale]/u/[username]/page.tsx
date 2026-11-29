@@ -64,14 +64,14 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <h1 className="truncate text-2xl font-extrabold normal-case text-[#f4f4ed] sm:text-3xl">{p.username} {flag(p.country)}</h1>
             <p className="mt-1 text-xs font-bold text-[#a4a6aa]">{p.country ? `${countryName(p.country, locale)} · ` : ''}{tr(locale, 'انضم', 'Joined')} {joined}</p>
           </div>
-          {own && <Link href={`/${locale}/settings`} className="clip-btn bg-[#e5ed43] px-4 py-2 text-sm font-extrabold text-[#0d0e10] hover:bg-[#eef46b]">{tr(locale, 'إعدادات الحساب', 'Account settings')}</Link>}
+          {own && <Link href={`/${locale}/settings`} className="clip-btn bg-brand-accent px-4 py-2 text-sm font-extrabold text-brand-bg hover:bg-brand-hover">{tr(locale, 'إعدادات الحساب', 'Account settings')}</Link>}
         </div>
         {p.bio && <p className="whitespace-pre-line border-t border-[#2b2d30] px-5 py-4 text-sm text-[#d6d7d2]">{p.bio}</p>}
       </section>
 
       <nav className="flex gap-2">
         {([['esports', tr(locale, 'الإي سبورتس', 'Esports')], ['teams', tr(locale, 'التيمات', 'Teams')]] as const).map(([k, name]) => (
-          <Link key={k} href={`${base}?tab=${k}`} className={`clip-chip px-4 py-2 text-sm font-extrabold ${tab === k ? 'bg-[#e5ed43] text-[#0d0e10]' : 'bg-[#151619] text-[#a4a6aa] hover:text-[#f4f4ed]'}`}>{name}</Link>
+          <Link key={k} href={`${base}?tab=${k}`} className={`clip-chip px-4 py-2 text-sm font-extrabold ${tab === k ? 'bg-brand-accent text-brand-bg' : 'bg-brand-surface text-[#a4a6aa] hover:text-[#f4f4ed]'}`}>{name}</Link>
         ))}
       </nav>
 
@@ -79,7 +79,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold text-[#a4a6aa]"><span className="text-[#f4f4ed]">{teams.length}</span> {tr(locale, 'تيم', teams.length === 1 ? 'team' : 'teams')}</p>
-            {own && <Link href={`/${locale}/teams/create`} className="clip-btn bg-[#e5ed43] px-4 py-2 text-sm font-extrabold text-[#0d0e10]">+ {tr(locale, 'إنشاء تيم', 'Create team')}</Link>}
+            {own && <Link href={`/${locale}/teams/create`} className="clip-btn bg-brand-accent px-4 py-2 text-sm font-extrabold text-brand-bg">+ {tr(locale, 'إنشاء تيم', 'Create team')}</Link>}
           </div>
           {teams.length === 0 ? <p className="text-sm text-[#a4a6aa]">{tr(locale, 'مفيش تيمات لسه.', 'No teams yet.')}</p> : (
             <div className="grid gap-4 sm:grid-cols-2">{teams.map((t) => <TeamCard key={t.id} t={t} locale={locale} />)}</div>
@@ -89,7 +89,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
         <section className="space-y-6">
           <div className="grid grid-cols-3 gap-3">
             {([[tours.length, tr(locale, 'بطولات', 'Tournaments')], [matches.length, tr(locale, 'ماتشات', 'Matches')], [teams.length, tr(locale, 'تيمات', 'Teams')]] as const).map(([n, name]) => (
-              <div key={name} className="border-s-2 border-[#e5ed43] bg-[#101113] px-4 py-3"><p className="text-2xl font-extrabold text-[#f4f4ed]">{n}</p><p className="text-[11px] font-bold uppercase tracking-wider text-[#a4a6aa]">{name}</p></div>
+              <div key={name} className="border-s-2 border-brand-accent bg-[#101113] px-4 py-3"><p className="text-2xl font-extrabold text-[#f4f4ed]">{n}</p><p className="text-[11px] font-bold uppercase tracking-wider text-[#a4a6aa]">{name}</p></div>
             ))}
           </div>
 
@@ -132,7 +132,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
                     <div className="flex items-center gap-2">
                       {m.score_a !== null && m.score_b !== null && <span className="ltr-isolate text-xs font-extrabold text-[#f4f4ed]">{m.score_a} - {m.score_b}</span>}
                       <Pill on={m.m_status === 'live'}>{label(locale, m.m_status)}</Pill>
-                      <Link href={`/${locale}/tournaments/${m.slug}`} className="text-xs font-bold text-[#e5ed43] hover:underline">{tr(locale, 'عرض', 'View')}</Link>
+                      <Link href={`/${locale}/tournaments/${m.slug}`} className="text-xs font-bold text-brand-accent hover:underline">{tr(locale, 'عرض', 'View')}</Link>
                     </div>
                   </li>
                 ))}

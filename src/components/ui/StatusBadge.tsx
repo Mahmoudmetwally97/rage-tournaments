@@ -18,19 +18,19 @@ export function StatusBadge({
   const styles: Record<StatusVariant, string> = {
     open: 'bg-[#10B981]/12 text-[#6EE7B7] border-[#10B981]/30',
     warning: 'bg-[#38bdf8]/12 text-[#7dd3fc] border-[#38bdf8]/30',
-    live: 'bg-[#e5ed43]/15 text-[#FF8C4D] border-[#e5ed43]/35',
-    neutral: 'bg-[#1b1d20] text-[#a4a6aa] border-[#2b2d30]',
+    live: 'bg-brand-accent/15 text-[#FF8C4D] border-brand-accent/35',
+    neutral: 'bg-brand-elevated text-[#a4a6aa] border-[#2b2d30]',
     danger: 'bg-[#EF4444]/12 text-[#FCA5A5] border-[#EF4444]/30',
-    reward: 'bg-[#FFB938]/12 text-[#FFB938] border-[#FFB938]/35'
+    reward: 'bg-brand-gold/12 text-brand-gold border-brand-gold/35'
   };
 
   const dotColors: Record<StatusVariant, string> = {
     open: 'bg-[#10B981]',
     warning: 'bg-[#38bdf8]',
-    live: 'bg-[#e5ed43]',
+    live: 'bg-brand-accent',
     neutral: 'bg-[#6f7276]',
     danger: 'bg-[#EF4444]',
-    reward: 'bg-[#FFB938]'
+    reward: 'bg-brand-gold'
   };
 
   return (

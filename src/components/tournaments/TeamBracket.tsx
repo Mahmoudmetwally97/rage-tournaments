@@ -11,14 +11,14 @@ function roundName(i: number, total: number, ar: boolean): string {
 
 function MatchCard({ m, ar, renderAction }: { m: BMatch; ar: boolean; renderAction?: (m: BMatch) => React.ReactNode }) {
   return (
-    <div className={`clip-card border text-sm ${m.isReset ? 'border-[#e5ed43]' : 'border-[#2b2d30]'} bg-[#101113]`}>
+    <div className={`clip-card border text-sm ${m.isReset ? 'border-brand-accent' : 'border-[#2b2d30]'} bg-[#101113]`}>
       {m.bestOf > 1 && (
         <div className="flex justify-end border-b border-[#2b2d30] px-3 py-1">
-          <span className="text-[10px] font-extrabold tracking-wide text-[#e5ed43]">BO{m.bestOf}</span>
+          <span className="text-[10px] font-extrabold tracking-wide text-brand-accent">BO{m.bestOf}</span>
         </div>
       )}
       {([['a', m.a, m.scoreA], ['b', m.b, m.scoreB]] as const).map(([k, p, sc]) => (
-        <div key={k} className={`flex items-center justify-between gap-2 px-3 py-2 ${k === 'a' ? 'border-b border-[#2b2d30]' : ''} ${p && m.winnerId === p.id ? 'bg-[#e5ed43]/10 font-extrabold text-[#e5ed43]' : 'text-[#f4f4ed]'}`}>
+        <div key={k} className={`flex items-center justify-between gap-2 px-3 py-2 ${k === 'a' ? 'border-b border-[#2b2d30]' : ''} ${p && m.winnerId === p.id ? 'bg-brand-accent/10 font-extrabold text-brand-accent' : 'text-[#f4f4ed]'}`}>
           <span className="flex min-w-0 items-center gap-2 truncate">
             {p ? (
               <>
@@ -42,7 +42,7 @@ function Columns({ groups, renderAction, labels, ar }: { groups: BMatch[][]; ren
     <div className="flex w-full gap-4">
       {groups.map((ms, i) => (
         <div key={i} className="flex min-w-[240px] flex-1 flex-col justify-around gap-3">
-          <p className="text-[11px] font-extrabold tracking-widest text-[#e5ed43]">{labels(i)}</p>
+          <p className="text-[11px] font-extrabold tracking-widest text-brand-accent">{labels(i)}</p>
           {ms.map((m) => (
             <MatchCard key={m.id} m={m} renderAction={renderAction} ar={ar} />
           ))}
@@ -76,7 +76,7 @@ export function TeamBracket({
     const champ = champMatch ? (champMatch.winnerId === champMatch.a?.id ? champMatch.a?.name : champMatch.b?.name) : null;
     return (
       <div className="space-y-6" data-testid="double-bracket">
-        {champ && <p className="text-sm font-extrabold text-[#e5ed43]">🏆 {ar ? 'البطل' : 'Champion'}: {champ}</p>}
+        {champ && <p className="text-sm font-extrabold text-brand-accent">🏆 {ar ? 'البطل' : 'Champion'}: {champ}</p>}
         <div>
           <p className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-[#f4f4ed]">{ar ? 'مسار الفائزين' : "Winners bracket"}</p>
           <div className="overflow-x-auto pb-2">
@@ -110,11 +110,11 @@ export function TeamBracket({
   const shown = selectedRound && selectedRound >= 1 && selectedRound <= rounds.length ? [rounds[selectedRound - 1]!] : rounds;
   const tabs = base ? (
     <div className="flex flex-wrap items-stretch gap-0 overflow-x-auto" data-testid="round-tabs">
-      <a href={base} className={`clip-btn border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide ${!selectedRound ? 'border-[#e5ed43] bg-[#e5ed43]/10 text-[#e5ed43]' : 'border-[#2b2d30] text-[#a4a6aa] hover:border-[#e5ed43]'}`}>
+      <a href={base} className={`clip-btn border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide ${!selectedRound ? 'border-brand-accent bg-brand-accent/10 text-brand-accent' : 'border-[#2b2d30] text-[#a4a6aa] hover:border-brand-accent'}`}>
         {ar ? 'كل الأدوار' : 'All rounds'}
       </a>
       {rounds.map((_, i) => (
-        <a key={i} href={`${base}?round=${i + 1}`} className={`clip-btn border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide ${selectedRound === i + 1 ? 'border-[#e5ed43] bg-[#e5ed43]/10 text-[#e5ed43]' : 'border-[#2b2d30] text-[#a4a6aa] hover:border-[#e5ed43]'}`}>
+        <a key={i} href={`${base}?round=${i + 1}`} className={`clip-btn border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide ${selectedRound === i + 1 ? 'border-brand-accent bg-brand-accent/10 text-brand-accent' : 'border-[#2b2d30] text-[#a4a6aa] hover:border-brand-accent'}`}>
           {roundName(i, rounds.length, ar)}
         </a>
       ))}
@@ -123,7 +123,7 @@ export function TeamBracket({
 
   return (
     <div className="space-y-3">
-      {champName && <p className="text-sm font-extrabold text-[#e5ed43]">🏆 {ar ? 'البطل' : 'Champion'}: {champName}</p>}
+      {champName && <p className="text-sm font-extrabold text-brand-accent">🏆 {ar ? 'البطل' : 'Champion'}: {champName}</p>}
       {tabs}
       <div className="overflow-x-auto pb-2" data-testid="team-bracket">
         <Columns

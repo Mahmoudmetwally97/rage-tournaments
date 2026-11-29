@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { redirect } from 'next/navigation';
 import { isoToCairoLocal } from '@/lib/format';
 import { label } from '@/lib/labels';
@@ -9,8 +10,8 @@ const local = isoToCairoLocal;
 
 function Step({ n, title, desc, done, current, children }: { n: number; title: string; desc: string; done: boolean; current: boolean; children?: React.ReactNode }) {
   return (
-    <li className={`flex gap-3 border p-3 ${done ? 'border-[#e5ed43]/40 bg-[#e5ed43]/5' : current ? 'border-[#e5ed43] bg-[#e5ed43]/10' : 'border-[#2b2d30] bg-[#0d0e10]'}`} data-testid={`step-${n}`}>
-      <span className={`clip-chip flex h-7 w-7 shrink-0 items-center justify-center text-xs font-extrabold ${done ? 'bg-[#e5ed43] text-[#121408]' : 'border border-[#2b2d30] text-[#a4a6aa]'}`}>{done ? '✓' : n}</span>
+    <li className={`flex gap-3 border p-3 ${done ? 'border-brand-accent/40 bg-brand-accent/5' : current ? 'border-brand-accent bg-brand-accent/10' : 'border-[#2b2d30] bg-brand-bg'}`} data-testid={`step-${n}`}>
+      <span className={`clip-chip flex h-7 w-7 shrink-0 items-center justify-center text-xs font-extrabold ${done ? 'bg-brand-accent text-brand-ink' : 'border border-[#2b2d30] text-[#a4a6aa]'}`}>{done ? '✓' : n}</span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-extrabold text-[#f4f4ed]">{title}</p>
         <p className="mt-0.5 text-xs text-[#a4a6aa]">{desc}</p>
@@ -120,7 +121,7 @@ export default async function AdminOverview({
                   <span className={off}>{tr(locale, 'وزّع وانشر البراكت', 'Seed and publish bracket')}</span>
                 )}
                 {seeded && (
-                  <a href={`/${locale}/admin/${slug}/matches?stage=1`} className="clip-btn border border-[#2b2d30] px-4 py-2 text-xs font-extrabold text-[#f4f4ed] hover:border-[#e5ed43]">
+                  <a href={`/${locale}/admin/${slug}/matches?stage=1`} className="clip-btn border border-[#2b2d30] px-4 py-2 text-xs font-extrabold text-[#f4f4ed] hover:border-brand-accent">
                     {tr(locale, 'ادخل النتايج', 'Enter scores')}
                   </a>
                 )}
@@ -134,7 +135,7 @@ export default async function AdminOverview({
 
               <Step n={5} title={tr(locale, 'إنهاء البطولة', 'Finish the tournament')} desc={allDone ? tr(locale, 'كل النتايج دخلت، تقدر تنهي.', 'Every result is in, you can finish.') : tr(locale, `لسه ${ms.length - doneMs} ماتش من غير نتايج.`, `${ms.length - doneMs} match(es) still need results.`)} done={finished} current={currentIdx === 4}>
                 {finished ? (
-                  <span className="text-xs font-bold text-[#e5ed43]">{tr(locale, 'خلصت', 'Finished')}</span>
+                  <span className="text-xs font-bold text-brand-accent">{tr(locale, 'خلصت', 'Finished')}</span>
                 ) : allDone ? (
                   <form action={setTournamentStatus}>
                     <Hidden values={{ locale, slug, tid, status: 'completed' }} />
@@ -153,7 +154,7 @@ export default async function AdminOverview({
         <ul className="grid gap-2 text-sm sm:grid-cols-2">
           {checklist.map(([label, ok]) => (
             <li key={label} className="flex items-center gap-2">
-              <span className={ok ? 'text-[#e5ed43]' : 'text-[#6f7276]'}>{ok ? '✓' : '○'}</span>
+              <span className={ok ? 'text-brand-accent' : 'text-[#6f7276]'}>{ok ? '✓' : '○'}</span>
               <span className={ok ? 'text-[#f4f4ed]' : 'text-[#a4a6aa]'}>{label}</span>
             </li>
           ))}
@@ -168,11 +169,11 @@ export default async function AdminOverview({
 
       <Card title={tr(locale, 'صورة الغلاف', 'Cover image')}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="relative h-36 overflow-hidden border border-[#2b2d30] bg-[#0d0e10]">
+          <div className="relative h-36 overflow-hidden border border-[#2b2d30] bg-brand-bg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={t!.cover_image_url || '/brand/rage-characters.png'} alt="" className={`absolute inset-0 h-full w-full object-cover ${t!.cover_image_url ? 'object-center opacity-80' : 'object-[62%_18%] opacity-70'}`} />
-            <div className="absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[#0d0e10] via-[#0d0e10]/70 to-transparent" />
-            <span className="absolute bottom-2 start-3 text-[10px] font-bold tracking-[0.16em] text-[#e5ed43]">
+            <img src={t!.cover_image_url || BRAND.images.cover} alt="" className={`absolute inset-0 h-full w-full object-cover ${t!.cover_image_url ? 'object-center opacity-80' : 'object-[62%_18%] opacity-70'}`} />
+            <div className="absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-brand-bg via-brand-bg/70 to-transparent" />
+            <span className="absolute bottom-2 start-3 text-[10px] font-bold tracking-[0.16em] text-brand-accent">
               {t!.cover_image_url ? tr(locale, 'صورة مخصصة', 'CUSTOM') : tr(locale, 'الصورة الافتراضية', 'DEFAULT ART')}
             </span>
           </div>
@@ -224,7 +225,7 @@ export default async function AdminOverview({
           </p>
           <div className="space-y-2">
             {(team ?? []).map((m: { user_id: string; username: string; level: string }) => (
-              <div key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 border border-[#2b2d30] bg-[#0d0e10] px-3 py-2">
+              <div key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 border border-[#2b2d30] bg-brand-bg px-3 py-2">
                 <span className="text-sm text-[#f4f4ed] ltr-isolate">{m.username} <span className="ms-2 text-xs text-[#a4a6aa]">{m.level === 'admin' ? tr(locale, 'أدمن البطولة', 'Tournament admin') : tr(locale, 'مشرف البطولة', 'Tournament moderator')}</span></span>
                 <form action={setTournamentRole}>
                   <Hidden values={{ locale, slug, tid, user: m.user_id, level: 'none' }} />

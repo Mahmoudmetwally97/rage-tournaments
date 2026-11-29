@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { DEMO_TOURNAMENTS, type DemoTournament } from './demo-tournaments';
 import { isSupabaseConfigured, sbSelect } from '@/lib/supabase/rest';
 
@@ -74,8 +75,8 @@ function mapRow(row: TournamentRow, stages: StageRow[], registeredCount: number,
     isTest: Boolean(row.is_test),
     titleAr: row.title_ar,
     titleEn: row.title_en,
-    gameAr: row.games?.name_ar ?? 'RAGE',
-    gameEn: row.games?.name_en ?? 'RAGE',
+    gameAr: row.games?.name_ar ?? BRAND.wordmark,
+    gameEn: row.games?.name_en ?? BRAND.wordmark,
     competitionType: row.competition_type,
     formatKey:
       primaryFormat === 'ffa'

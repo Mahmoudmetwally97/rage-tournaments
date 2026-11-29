@@ -12,7 +12,7 @@ export function Badge({ variant = 'default', children, className = '' }: BadgePr
     open: 'bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]/30',
     warning: 'bg-[#38bdf8]/15 text-[#7dd3fc] border-[#38bdf8]/30',
     danger: 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/30',
-    reward: 'bg-[#FFB938]/15 text-[#FFB938] border-[#FFB938]/35'
+    reward: 'bg-brand-gold/15 text-brand-gold border-brand-gold/35'
   };
 
   return (

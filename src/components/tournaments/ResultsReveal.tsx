@@ -63,7 +63,7 @@ export function ResultsReveal({ children, storageKey, ar }: { children: ReactNod
   return (
     <div ref={root} className="fr-init relative">
       {playing && (
-        <button type="button" onClick={() => finish.current()} className="absolute end-0 -top-1 z-10 border border-[#2b2d30] bg-[#0d0e10]/80 px-3 py-1 text-[11px] font-bold tracking-[0.2em] text-[#a4a6aa] hover:text-[#f4f4ed]">
+        <button type="button" onClick={() => finish.current()} className="absolute end-0 -top-1 z-10 border border-[#2b2d30] bg-brand-bg/80 px-3 py-1 text-[11px] font-bold tracking-[0.2em] text-[#a4a6aa] hover:text-[#f4f4ed]">
           {ar ? 'تخطي ◂◂' : 'SKIP ▸▸'}
         </button>
       )}

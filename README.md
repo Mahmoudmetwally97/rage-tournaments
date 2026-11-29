@@ -1,3 +1,5 @@
+> New copy for another server or game: see docs/NEW_COPY_SETUP.md (brand file in src/brand).
+
 # RAGE Tournaments (Rage Cup)
 
 Tournament platform for the game RAGE (FFA, solo). Next.js 15 App Router, Supabase (Postgres, Auth, RLS and RPCs), Vercel. Arabic (RTL) and English.

@@ -56,7 +56,7 @@ export default async function Participants({
                   <div>
                   <p className="font-bold text-[#f4f4ed]">{r.ign_snapshot}
                     {r.hidden_public && <span className="ms-2 border border-[#FF8C4D]/50 bg-[#FF8C4D]/10 px-2 py-0.5 text-[10px] font-extrabold text-[#FF8C4D]">{tr(locale, 'مخفي عن الجمهور', 'HIDDEN PUBLICLY')}</span>}
-                    {!r.hidden_public && r.display_override && <span className="ms-2 border border-[#e5ed43]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#e5ed43]">{tr(locale, 'يظهر للجمهور باسم', 'SHOWN PUBLICLY AS')}: {r.display_override}</span>}
+                    {!r.hidden_public && r.display_override && <span className="ms-2 border border-brand-accent/40 px-2 py-0.5 text-[10px] font-extrabold text-brand-accent">{tr(locale, 'يظهر للجمهور باسم', 'SHOWN PUBLICLY AS')}: {r.display_override}</span>}
                   </p>
                   <p className="text-xs text-[#6f7276] ltr-isolate">{r.registration_code}{r.contact_email ? ` · ${r.contact_email}` : ''}</p>
                   </div>
@@ -75,7 +75,7 @@ export default async function Participants({
                     <summary className="cursor-pointer select-none font-bold hover:text-[#f4f4ed]">{tr(locale, 'الاسم العام', 'Public name')}</summary>
                     <form action={setPublicName} className="mt-2 flex flex-wrap items-end gap-2">
                       <Hidden values={{ locale, slug, reg_id: r.id }} />
-                      <label>{tr(locale, 'اسم بديل (فاضي = الاسم الأصلي)', 'Replacement name (empty = real IGN)')}<input name="name" defaultValue={r.display_override ?? ''} maxLength={32} className="mt-1 block w-56 border border-[#2b2d30] bg-[#0d0e10] px-3 py-2 text-sm text-[#f4f4ed]" /></label>
+                      <label>{tr(locale, 'اسم بديل (فاضي = الاسم الأصلي)', 'Replacement name (empty = real IGN)')}<input name="name" defaultValue={r.display_override ?? ''} maxLength={32} className="mt-1 block w-56 border border-[#2b2d30] bg-brand-bg px-3 py-2 text-sm text-[#f4f4ed]" /></label>
                       <label className="flex items-center gap-2 pb-2 text-[#f4f4ed]"><input type="checkbox" name="hidden" value="1" defaultChecked={r.hidden_public} />{tr(locale, 'إخفاء من الليدربورد والبراكت', 'Hide from public leaderboards and brackets')}</label>
                       <Btn tone="primary">{tr(locale, 'حفظ', 'Save')}</Btn>
                     </form>

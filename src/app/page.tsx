@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
+import { BRAND } from '@/brand';
 
 export default function RootPage() {
-  redirect('/ar');
+  redirect(`/${BRAND.locales.default}`);
 }

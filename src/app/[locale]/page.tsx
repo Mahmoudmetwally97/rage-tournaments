@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { ParallaxLayer } from '@/components/motion/ParallaxLayer';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -51,29 +52,29 @@ export default async function HomePage({
         <HeroStage className="relative min-h-[88svh] sm:min-h-[80vh]">
           <div className="absolute inset-0 hero-layer">
             <ParallaxLayer className="absolute inset-x-0 -top-12 bottom-0">
-              <Image src="/brand/rage-characters.png" alt="" fill priority sizes="100vw" className="object-cover object-[62%_18%] opacity-90" />
+              <Image src={BRAND.images.cover} alt="" fill priority sizes="100vw" className="object-cover object-[62%_18%] opacity-90" />
             </ParallaxLayer>
           </div>
-          <div className="absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[#0d0e10] via-[#0d0e10]/80 to-[#0d0e10]/5" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0d0e10] to-transparent" />
+          <div className="absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-brand-bg via-brand-bg/80 to-brand-bg/5" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-brand-bg to-transparent" />
           <div className="hero-bigslash hidden md:block" aria-hidden />
           <div className="relative mx-auto flex min-h-[88svh] max-w-7xl flex-col justify-end gap-8 px-4 pb-10 pt-24 sm:min-h-[80vh] sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:pb-14">
             <div className="max-w-3xl">
               <p className="eyebrow hero-fade mb-5">{dict.hero.eyebrow}</p>
               <h1 className="hero-huge display-type font-black text-[#f4f4ed]" aria-label={headline.join(' ')}>
                 {headline.map((w, i) => (
-                  <span key={w} className="hero-word" aria-hidden><span className={i === 2 ? 'text-[#e5ed43]' : ''}>{w}</span></span>
+                  <span key={w} className="hero-word" aria-hidden><span className={i === 2 ? 'text-brand-accent' : ''}>{w}</span></span>
                 ))}
               </h1>
               <p className="hero-fade mt-6 max-w-xl text-sm leading-relaxed text-[#c3c5c8] sm:text-base">{dict.hero.subtitle}</p>
               <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
-                <Link href={`/${locale}/tournaments`} className="clip-btn btn-shine btn-mag bg-[#e5ed43] px-9 py-4 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#121408] hover:bg-[#eef46b]">{dict.hero.ctaPrimary}</Link>
-                <Link href={`/${locale}/register`} className="clip-btn btn-mag border border-[#8a8b7b] bg-[#141618]/60 px-9 py-4 text-[13px] font-bold uppercase tracking-[0.1em] text-[#f4f4ed] hover:border-[#e5ed43]">{dict.hero.ctaSecondary}</Link>
+                <Link href={`/${locale}/tournaments`} className="clip-btn btn-shine btn-mag bg-brand-accent px-9 py-4 text-[13px] font-extrabold uppercase tracking-[0.1em] text-brand-ink hover:bg-brand-hover">{dict.hero.ctaPrimary}</Link>
+                <Link href={`/${locale}/register`} className="clip-btn btn-mag border border-[#8a8b7b] bg-[#141618]/60 px-9 py-4 text-[13px] font-bold uppercase tracking-[0.1em] text-[#f4f4ed] hover:border-brand-accent">{dict.hero.ctaSecondary}</Link>
               </div>
             </div>
             {f && (
-              <Link href={`/${locale}/tournaments/${f.slug}`} className="hero-fade bracket block w-full border border-[#2b2d30] bg-[#0d0e10]/80 p-5 backdrop-blur-sm transition-colors hover:border-[#e5ed43]/60 lg:w-[22rem]">
-                <div className="mb-3 flex items-center justify-between text-[10px] font-extrabold tracking-[0.25em] text-[#e5ed43]">
+              <Link href={`/${locale}/tournaments/${f.slug}`} className="hero-fade bracket block w-full border border-[#2b2d30] bg-brand-bg/80 p-5 backdrop-blur-sm transition-colors hover:border-brand-accent/60 lg:w-[22rem]">
+                <div className="mb-3 flex items-center justify-between text-[10px] font-extrabold tracking-[0.25em] text-brand-accent">
                   <span>{ar ? 'البث المباشر' : 'BROADCAST'}</span>
                   <span className="text-[#6f7276]">{ar ? f.gameAr : f.gameEn}</span>
                 </div>
@@ -81,7 +82,7 @@ export default async function HomePage({
                 <Countdown iso={f.startsAtIso} live={isLive} ar={ar} />
                 <div className="mt-5">
                   <div className="mb-1.5 flex justify-between text-[11px] font-bold text-[#a4a6aa]"><span>{ar ? 'المسجلين' : 'REGISTERED'}</span><span className="ltr-isolate text-[#f4f4ed]">{f.registeredCount} / {f.maxParticipants || '∞'}</span></div>
-                  <div className="h-1.5 bg-[#1b1d20]"><div className="h-full bg-[#e5ed43]" style={{ width: `${f.maxParticipants ? Math.min(100, (f.registeredCount / f.maxParticipants) * 100) : 100}%` }} /></div>
+                  <div className="h-1.5 bg-brand-elevated"><div className="h-full bg-brand-accent" style={{ width: `${f.maxParticipants ? Math.min(100, (f.registeredCount / f.maxParticipants) * 100) : 100}%` }} /></div>
                 </div>
               </Link>
             )}
@@ -91,7 +92,7 @@ export default async function HomePage({
 
       {/* Data ticker: real names and times */}
       <div aria-hidden className="ticker border-b border-[#2b2d30] bg-[#101113] py-2.5">
-        <div className="ticker-track display-type text-sm font-extrabold uppercase tracking-[0.25em] text-[#e5ed43]/75">
+        <div className="ticker-track display-type text-sm font-extrabold uppercase tracking-[0.25em] text-brand-accent/75">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k} className="ticker-group">
               {tickerWords.map((w, i) => (<span key={w + i + k} className="ticker-item">{w}<i className="ticker-sep" /></span>))}
@@ -124,7 +125,7 @@ export default async function HomePage({
           <div className="mb-6 flex items-end gap-4"><span className="sec-no display-type ltr-isolate">02</span></div>
           <SectionHeader title={dict.home.openTournaments} subtitle={dict.home.openTournamentsSub} actionLabel={dict.home.viewAll} actionHref={`/${locale}/tournaments`} />
           {tournaments.length === 0 ? (
-            <div className="clip-card border border-[#2b2d30] bg-[#151619] p-8 text-center">
+            <div className="clip-card border border-[#2b2d30] bg-brand-surface p-8 text-center">
               <p className="text-base font-extrabold text-[#f4f4ed]">{ar ? 'مفيش بطولات معروضة حاليا' : 'No tournaments are listed right now'}</p>
               <p className="mt-1 text-sm text-[#a4a6aa]">{ar ? 'البطولات الجاية هتظهر هنا أول ما تتفتح. اعمل حساب عشان تكون جاهز.' : 'New tournaments will appear here as soon as they open. Create an account to be ready.'}</p>
             </div>
@@ -141,7 +142,7 @@ export default async function HomePage({
             <span className="tl-line" aria-hidden />
             {steps.map(([title, d], i) => (
               <div key={title} className="tl-step relative">
-                <span className="absolute -start-14 top-0 flex h-10 w-10 items-center justify-center bg-[#e5ed43] text-sm font-black text-[#121408] ltr-isolate" style={{ clipPath: 'polygon(20% 0, 100% 0, 80% 100%, 0 100%)' }}>{i + 1}</span>
+                <span className="absolute -start-14 top-0 flex h-10 w-10 items-center justify-center bg-brand-accent text-sm font-black text-brand-ink ltr-isolate" style={{ clipPath: 'polygon(20% 0, 100% 0, 80% 100%, 0 100%)' }}>{i + 1}</span>
                 <h3 className="text-xl font-extrabold text-[#f4f4ed]">{title}</h3>
                 <p className="mt-1 text-sm text-[#a4a6aa]">{d}</p>
               </div>

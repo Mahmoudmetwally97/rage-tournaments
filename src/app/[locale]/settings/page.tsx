@@ -18,13 +18,13 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   const supabase = await getSupabaseServerClient();
   const user = await getCurrentUser();
   if (!supabase || !user) {
-    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-[#e5ed43]" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تعدل حسابك.', 'to edit your account.')}</div>;
+    return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]"><Link className="font-bold text-brand-accent" href={`/${locale}/login`}>{tr(locale, 'سجل دخول', 'Sign in')}</Link> {tr(locale, 'عشان تعدل حسابك.', 'to edit your account.')}</div>;
   }
   const { data: p } = await supabase.from('player_profiles').select('username,country,bio,avatar_url,cover_url').eq('id', user.id).maybeSingle();
   if (!p) return <div className="mx-auto max-w-3xl px-4 py-10 text-sm text-[#a4a6aa]">{tr(locale, 'مفيش بروفايل لسه.', 'No profile yet.')}</div>;
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href={`/${locale}/u/${p.username}`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">← {tr(locale, 'رجوع للبروفايل', 'Back to profile')}</Link>
+      <Link href={`/${locale}/u/${p.username}`} className="text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">← {tr(locale, 'رجوع للبروفايل', 'Back to profile')}</Link>
       <PageHero eyebrow={tr(locale, 'الحساب', 'ACCOUNT')} title={tr(locale, 'إعدادات الحساب', 'Account settings')} compact />
       <Flash ok={sp.ok} err={sp.err} />
       <form action={saveProfile} className="space-y-4">
@@ -61,7 +61,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
           </div>
           <p className="mt-2 text-xs text-[#6f7276]">{tr(locale, 'لازم 8 حروف على الأقل، ولازم تكتب الباسورد الحالي عشان نتأكد إنه انت.', 'At least 8 characters. We ask for the current password to confirm it is you.')}</p>
           <div className="mt-3 flex items-center justify-between gap-3">
-            <Link href={`/${locale}/forgot`} className="text-xs font-bold text-[#a4a6aa] hover:text-[#e5ed43]">{tr(locale, 'نسيت الباسورد؟', 'Forgot your password?')}</Link>
+            <Link href={`/${locale}/forgot`} className="text-xs font-bold text-[#a4a6aa] hover:text-brand-accent">{tr(locale, 'نسيت الباسورد؟', 'Forgot your password?')}</Link>
             <Btn tone="primary">{tr(locale, 'تحديث الباسورد', 'Update password')}</Btn>
           </div>
         </Card>
