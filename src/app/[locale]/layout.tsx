@@ -16,6 +16,10 @@ const barlowCondensed = Barlow_Condensed({
   variable: '--font-barlow-condensed'
 });
 
+export function generateStaticParams() {
+  return [{ locale: 'ar' }, { locale: 'en' }];
+}
+
 export default async function LocaleLayout({
   children,
   params

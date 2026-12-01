@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** Group names are stored as typed ("Group A" or "المجموعة A"). Show them in the page language. */
 function groupLabel(name: string, ar: boolean): string {
@@ -14,6 +14,14 @@ type Data = { available: boolean; published?: boolean; staff?: boolean; tourname
 export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; initial?: Data | null }) {
   const [data, setData] = useState<Data | null>(initial ?? null);
   const [at, setAt] = useState<number>(0);
+  const latest = useRef<Data | null>(initial ?? null);
+
+  // Live tournaments refresh every 20s; everything else is a slow background check so an idle
+  // tab left open does not keep a serverless function busy all day.
+  const pollDelay = () => {
+    const status = latest.current?.tournament_status;
+    return status === 'live' || status === 'check_in' ? 20000 : 60000;
+  };
 
   useEffect(() => {
     let stop = false;
@@ -22,12 +30,12 @@ export function LiveBracket({ slug, ar, initial }: { slug: string; ar: boolean; 
       try {
         const r = await fetch(`/api/bracket?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
         const j = (await r.json()) as Data;
-        if (!stop) { setData(j); setAt(Date.now()); }
+        if (!stop) { latest.current = j; setData(j); setAt(Date.now()); }
       } catch { /* keep last data */ }
-      if (!stop) timer = setTimeout(tick, 20000);
+      if (!stop) timer = setTimeout(tick, pollDelay());
     }
     function tick() {
-      if (document.hidden) { timer = setTimeout(tick, 20000); return; }
+      if (document.hidden) { timer = setTimeout(tick, pollDelay()); return; }
       void load();
     }
     void load();

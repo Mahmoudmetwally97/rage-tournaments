@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 
 export function siteUrl(): string {
-  const env = process.env.NEXT_PUBLIC_SITE_URL;
-  if (env && !env.includes('localhost')) return env.replace(/\/$/, '');
   const host =
     process.env.VERCEL_ENV === 'production'
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
       : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+  if (process.env.VERCEL && host) return `https://${host}`;
+  const env = process.env.NEXT_PUBLIC_SITE_URL;
+  if (env && !env.includes('localhost')) return env.replace(/\/$/, '');
   return host ? `https://${host}` : 'http://localhost:3000';
 }
 
